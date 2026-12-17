@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Góc Học Tiếng Anh🥟✨</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #818cf8;
+      --secondary: #ec4899;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --bg-grad: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #fef3c7 100%);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg-grad);
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 20px 14px 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .badge-gift {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: white;
+      color: var(--secondary);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(236, 72, 153, 0.15);
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #4f46e5, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(79, 70, 229, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-bottom: 18px;
+    }
+
+    /* Unit Filters */
+    .unit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .unit-chip {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .unit-chip:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .unit-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Progress */
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #ec4899, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Flashcard Display */
+    .stage {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      border: 2px solid #e0e7ff;
+      border-radius: 20px;
+      padding: 30px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      transition: transform 0.2s;
+    }
+
+    .stage.speaking {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.18);
+    }
+
+    .unit-label {
+      display: inline-block;
+      background: #e0e7ff;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 14px;
+    }
+
+    .word-display {
+      font-size: 42px;
+      font-weight: 800;
+      color: #312e81;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .pos-badge {
+      display: inline-block;
+      background: #fce7f3;
+      color: #be185d;
+      font-size: 15px;
+      font-weight: 700;
+      font-style: italic;
+      padding: 2px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .meaning-display {
+      font-size: 24px;
+      font-weight: 600;
+      color: #334155;
+      min-height: 36px;
+      transition: filter 0.25s, opacity 0.25s;
+    }
+
+    .meaning-display.hidden {
+      filter: blur(8px);
+      opacity: 0.35;
+      user-select: none;
+    }
+
+    .status-pill {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--success);
+      background: #ecfdf5;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .dot.pulse {
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+    }
+
+    /* Main Controls */
+    .controls-main {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s;
+    }
+
+    button:active { transform: scale(0.96); }
+
+    .btn-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-circle:hover { background: #e2e8f0; }
+
+    .btn-play {
+      padding: 13px 32px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      font-size: 17px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-play.paused {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: white;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #f1f5f9;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .setting-item select, .setting-item input[type="range"] {
+      accent-color: var(--primary);
+    }
+
+    .setting-item select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* Import Box */
+    .import-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      background: #f8fafc;
+      transition: all 0.2s;
+    }
+
+    .import-box.dragover {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+
+    .import-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .import-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .import-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-upload {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-template {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .btn-reset {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    #fileInput { display: none; }
+
+    /* Vocab List */
+
+    .list-summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-main);
+      user-select: none;
+    }
+    .list-summary::-webkit-details-marker { display: none; }
+    .summary-hint {
+      font-size: 12px;
+      color: var(--primary);
+      background: #eef2ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .vocab-list {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .vocab-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 14px;
+    }
+
+    .vocab-item:hover {
+      background: #eef2ff;
+    }
+
+    .vocab-item.active {
+      background: #e0e7ff;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .vocab-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vocab-word { color: #312e81; font-weight: 700; }
+    .vocab-pos { color: #be185d; font-size: 12px; font-style: italic; }
+    .vocab-meaning { color: #475569; text-align: right; font-size: 13px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e293b;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 520px) {
+      .word-display { font-size: 32px; }
+      .meaning-display { font-size: 20px; }
+      .card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge-gift">🎁 Há Cảo 🥟</div>
+      <h1>Luyện Nghe Từ Vựng Tiếng Anh</h1>
+      <p>Tự động đọc Anh – Việt • Hết danh sách tự lặp lại • Hỗ trợ nhập file mới</p>
+    </div>
+
+    <div class="card">
+      <!-- Unit Filter Bar -->
+      <div class="unit-bar" id="unitBar"></div>
+
+      <!-- Progress -->
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="counterText">Từ 1 / 0</span>
+          <span id="loopText">Vòng lặp: 1</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Flashcard Stage -->
+      <div class="stage" id="stage">
+        <div class="unit-label" id="unitLabel">Đang khởi tạo...</div>
+        <div class="word-display" id="wordDisplay">...</div>
+        <div class="pos-badge" id="posDisplay">...</div>
+        <div class="meaning-display" id="meaningDisplay">...</div>
+        <div class="status-pill">
+          <span class="dot pulse" id="statusDot"></span>
+          <span id="statusText">Đang tự động chạy...</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-main">
+        <button class="btn-circle" onclick="prevWord()" title="Từ trước">⏮</button>
+        <button class="btn-play" id="btnToggle" onclick="togglePlay()">⏸ Tạm dừng</button>
+        <button class="btn-circle" onclick="nextWord()" title="Từ tiếp">⏭</button>
+        <button class="btn-circle" onclick="replayWord()" title="Đọc lại từ này">🔁</button>
+      </div>
+
+      <!-- Settings -->
+      <div class="settings-grid">
+        <div class="setting-item">
+          <span>Tốc độ: <strong id="rateVal">0.9</strong>x</span>
+          <input type="range" id="rate" min="0.6" max="1.3" step="0.1" value="0.9" oninput="document.getElementById('rateVal').innerText = this.value">
+        </div>
+        <div class="setting-item">
+          <span>Đọc EN</span>
+          <select id="enRepeat">
+            <option value="1" selected>1 lần</option>
+            <option value="2">2 lần</option>
+            <option value="3">3 lần</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label style="cursor:pointer; display:flex; align-items:center; gap:6px; width:100%;">
+            <input type="checkbox" id="shuffleToggle" onchange="applyFilter(currentUnit)">
+            <span>Trộn ngẫu nhiên</span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <label style="cursor:pointer; display:flex; align-items:center; gap:6px; width:100%;">
+            <input type="checkbox" id="hideMeaningToggle" onchange="updateMeaningVisibility()">
+            <span>Ẩn nghĩa (Tự kiểm tra)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Import Card -->
+    <div class="card">
+      <div class="import-box" id="dropZone">
+        <div class="import-title">📂 Nhập File Từ Vựng Mới (.txt hoặc .csv)</div>
+        <div class="import-desc">
+          Kéo thả file vào đây hoặc bấm nút tải lên.<br>
+          Định dạng hỗ trợ: <code>word (n): nghĩa</code> hoặc <code>word, n, nghĩa</code> (có thể kèm dòng tiêu đề <code>UNIT ...</code>).
+        </div>
+        <div class="import-actions">
+          <input type="file" id="fileInput" accept=".txt,.csv">
+          <button class="btn-sm btn-upload" onclick="document.getElementById('fileInput').click()">📤 Chọn file tải lên</button>
+          <button class="btn-sm btn-template" onclick="downloadTemplate()">📥 Tải file mẫu (.txt)</button>
+          <button class="btn-sm btn-reset" onclick="resetDefault()">↺ Về Unit 1–5 mặc định</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Interactive List -->
+    <div class="card">
+      <details id="listDetails">
+        <summary class="list-summary">
+          <span>📋 Xem danh sách từ đang học (<span id="listCount">0</span> từ)</span>
+          <span class="summary-hint">Bấm để mở / ẩn</span>
+        </summary>
+        <div class="vocab-list" id="vocabList" style="margin-top: 12px;"></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const defaultVocab = [
+      // UNIT 1
+      {u: "UNIT 1: LEISURE TIME", w: "leisure", p: "n", m: "thời gian rảnh rỗi, sự thư giãn"},
+      {u: "UNIT 1: LEISURE TIME", w: "leisurely", p: "adj", m: "thong thả, không vội vàng"},
+      {u: "UNIT 1: LEISURE TIME", w: "surprise", p: "v/n", m: "làm ngạc nhiên, sự ngạc nhiên, điều bất ngờ"},
+      {u: "UNIT 1: LEISURE TIME", w: "surprising", p: "adj", m: "đáng ngạc nhiên, gây bất ngờ"},
+      {u: "UNIT 1: LEISURE TIME", w: "surprised", p: "adj", m: "ngạc nhiên, bị bất ngờ"},
+      {u: "UNIT 1: LEISURE TIME", w: "surprisingly", p: "adv", m: "một cách đáng ngạc nhiên"},
+      {u: "UNIT 1: LEISURE TIME", w: "act", p: "v", m: "hành động, đóng vai"},
+      {u: "UNIT 1: LEISURE TIME", w: "activity", p: "n", m: "hoạt động"},
+      {u: "UNIT 1: LEISURE TIME", w: "action", p: "n", m: "hành động, hành động cụ thể"},
+      {u: "UNIT 1: LEISURE TIME", w: "activist", p: "n", m: "nhà hoạt động"},
+      {u: "UNIT 1: LEISURE TIME", w: "active", p: "adj", m: "năng động, tích cực"},
+      {u: "UNIT 1: LEISURE TIME", w: "actively", p: "adv", m: "một cách tích cực, năng động"},
+      {u: "UNIT 1: LEISURE TIME", w: "differ", p: "v", m: "khác biệt, khác nhau"},
+      {u: "UNIT 1: LEISURE TIME", w: "difference", p: "n", m: "sự khác biệt"},
+      {u: "UNIT 1: LEISURE TIME", w: "different", p: "adj", m: "khác nhau"},
+      {u: "UNIT 1: LEISURE TIME", w: "differently", p: "adv", m: "một cách khác nhau"},
+      {u: "UNIT 1: LEISURE TIME", w: "improve", p: "v", m: "cải thiện, tiến bộ"},
+      {u: "UNIT 1: LEISURE TIME", w: "improvement", p: "n", m: "sự cải thiện, sự tiến bộ"},
+      {u: "UNIT 1: LEISURE TIME", w: "increase", p: "v", m: "tăng, tăng lên"},
+      {u: "UNIT 1: LEISURE TIME", w: "increasing", p: "adj", m: "đang tăng, ngày càng tăng"},
+      {u: "UNIT 1: LEISURE TIME", w: "increasingly", p: "adv", m: "ngày càng, càng lúc càng"},
+      {u: "UNIT 1: LEISURE TIME", w: "create", p: "v", m: "tạo ra, sáng tạo"},
+      {u: "UNIT 1: LEISURE TIME", w: "creative", p: "adj", m: "sáng tạo"},
+      {u: "UNIT 1: LEISURE TIME", w: "creatively", p: "adv", m: "một cách sáng tạo"},
+      {u: "UNIT 1: LEISURE TIME", w: "creation", p: "n", m: "sự sáng tạo, tác phẩm"},
+      {u: "UNIT 1: LEISURE TIME", w: "creativity", p: "n", m: "tính sáng tạo"},
+      {u: "UNIT 1: LEISURE TIME", w: "relax", p: "v", m: "thư giãn, nghỉ ngơi"},
+      {u: "UNIT 1: LEISURE TIME", w: "relaxed", p: "adj", m: "thư giãn, thoải mái"},
+      {u: "UNIT 1: LEISURE TIME", w: "relaxing", p: "adj", m: "thư giãn, dễ chịu"},
+      {u: "UNIT 1: LEISURE TIME", w: "exhibit", p: "v/n", m: "trưng bày, triển lãm, vật trưng bày"},
+      {u: "UNIT 1: LEISURE TIME", w: "exhibition", p: "n", m: "cuộc triển lãm"},
+      {u: "UNIT 1: LEISURE TIME", w: "strength", p: "n", m: "sức mạnh, điểm mạnh"},
+      {u: "UNIT 1: LEISURE TIME", w: "strong", p: "adj", m: "mạnh, khỏe"},
+      {u: "UNIT 1: LEISURE TIME", w: "strongly", p: "adv", m: "một cách mạnh mẽ"},
+      {u: "UNIT 1: LEISURE TIME", w: "strengthen", p: "v", m: "củng cố, làm mạnh hơn"},
+      {u: "UNIT 1: LEISURE TIME", w: "cruel", p: "adj", m: "tàn nhẫn, độc ác"},
+      {u: "UNIT 1: LEISURE TIME", w: "cruelly", p: "adv", m: "một cách tàn nhẫn"},
+      {u: "UNIT 1: LEISURE TIME", w: "cruelty", p: "n", m: "sự tàn nhẫn, sự độc ác"},
+      {u: "UNIT 1: LEISURE TIME", w: "snowboarding", p: "n", m: "môn trượt ván trên tuyết"},
+      {u: "UNIT 1: LEISURE TIME", w: "snowboard", p: "v/n", m: "trượt ván trên tuyết, ván trượt tuyết"},
+      {u: "UNIT 1: LEISURE TIME", w: "snowboarder", p: "n", m: "người trượt ván trên tuyết"},
+      // UNIT 2
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "enjoyable", p: "adj", m: "thú vị, dễ chịu, mang lại niềm vui"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "enjoy", p: "v", m: "thưởng thức, tận hưởng"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "enjoyment", p: "n", m: "sự thưởng thức, niềm vui"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "enjoyably", p: "adv", m: "một cách thú vị, dễ chịu"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "cultivate", p: "v", m: "canh tác, trồng trọt, nuôi dưỡng thói quen"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "cultivation", p: "n", m: "sự canh tác, sự trồng trọt"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "harvest", p: "v", m: "thu hoạch"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "harvesting", p: "n", m: "việc thu hoạch"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "harvester", p: "n", m: "máy gặt, người thu hoạch"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "load", p: "v", m: "chất hàng, tải"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "unload", p: "v", m: "dỡ hàng, hạ tải"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "loaded", p: "adj", m: "đã chất hàng, đầy tải"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "upload", p: "v", m: "tải lên máy tính, mạng"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "download", p: "v", m: "tải xuống"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "dry", p: "v/adj", m: "làm khô, khô"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "dried", p: "adj", m: "đã được làm khô, khô"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "hospitable", p: "adj", m: "hiếu khách, mến khách"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "hospitably", p: "adv", m: "một cách hiếu khách"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "hospitality", p: "n", m: "lòng hiếu khách"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "surround", p: "v", m: "bao quanh, vây quanh"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "surrounded", p: "adj", m: "bị bao quanh"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "surrounding", p: "n", m: "môi trường xung quanh, vùng phụ cận"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "picture", p: "n", m: "bức tranh, hình ảnh"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "picturesque", p: "adj", m: "đẹp như tranh, thơ mộng"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "generous", p: "adj", m: "hào phóng, rộng rãi"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "generously", p: "adv", m: "một cách hào phóng"},
+      {u: "UNIT 2: LIFE IN THE COUNTRYSIDE", w: "generosity", p: "n", m: "lòng hào phóng"},
+      // UNIT 3
+      {u: "UNIT 3: TEENAGERS", w: "decide", p: "v", m: "quyết định"},
+      {u: "UNIT 3: TEENAGERS", w: "decided", p: "adj", m: "đã quyết định, rõ ràng"},
+      {u: "UNIT 3: TEENAGERS", w: "decision", p: "n", m: "quyết định"},
+      {u: "UNIT 3: TEENAGERS", w: "bully", p: "v", m: "bắt nạt"},
+      {u: "UNIT 3: TEENAGERS", w: "bullying", p: "n", m: "sự bắt nạt"},
+      {u: "UNIT 3: TEENAGERS", w: "stress", p: "n/v", m: "căng thẳng, gây căng thẳng"},
+      {u: "UNIT 3: TEENAGERS", w: "stressed", p: "adj", m: "bị căng thẳng"},
+      {u: "UNIT 3: TEENAGERS", w: "stressful", p: "adj", m: "gây căng thẳng"},
+      {u: "UNIT 3: TEENAGERS", w: "press", p: "v", m: "ép, nhấn, thúc ép"},
+      {u: "UNIT 3: TEENAGERS", w: "pressure", p: "n", m: "áp lực"},
+      {u: "UNIT 3: TEENAGERS", w: "discuss", p: "v", m: "thảo luận"},
+      {u: "UNIT 3: TEENAGERS", w: "discussion", p: "n", m: "cuộc thảo luận"},
+      {u: "UNIT 3: TEENAGERS", w: "provide", p: "v", m: "cung cấp"},
+      {u: "UNIT 3: TEENAGERS", w: "provision", p: "n", m: "sự cung cấp, điều khoản"},
+      {u: "UNIT 3: TEENAGERS", w: "compete", p: "v", m: "cạnh tranh, thi đấu"},
+      {u: "UNIT 3: TEENAGERS", w: "competition", p: "n", m: "cuộc thi, sự cạnh tranh"},
+      {u: "UNIT 3: TEENAGERS", w: "competitive", p: "adj", m: "cạnh tranh, mang tính cạnh tranh"},
+      {u: "UNIT 3: TEENAGERS", w: "competitively", p: "adv", m: "một cách cạnh tranh"},
+      {u: "UNIT 3: TEENAGERS", w: "competitor", p: "n", m: "đối thủ cạnh tranh, thí sinh"},
+      {u: "UNIT 3: TEENAGERS", w: "vary", p: "v", m: "thay đổi, đa dạng"},
+      {u: "UNIT 3: TEENAGERS", w: "variety", p: "n", m: "sự đa dạng, nhiều loại"},
+      {u: "UNIT 3: TEENAGERS", w: "various", p: "adj", m: "đa dạng, nhiều thứ khác nhau"},
+      {u: "UNIT 3: TEENAGERS", w: "variously", p: "adv", m: "một cách đa dạng"},
+      {u: "UNIT 3: TEENAGERS", w: "suit", p: "v", m: "phù hợp, thích hợp"},
+      {u: "UNIT 3: TEENAGERS", w: "suited", p: "adj", m: "phù hợp"},
+      {u: "UNIT 3: TEENAGERS", w: "suitable", p: "adj", m: "thích hợp, phù hợp"},
+      {u: "UNIT 3: TEENAGERS", w: "unsuitable", p: "adj", m: "không phù hợp"},
+      {u: "UNIT 3: TEENAGERS", w: "suitably", p: "adv", m: "một cách phù hợp"},
+      {u: "UNIT 3: TEENAGERS", w: "concentrate", p: "v", m: "tập trung"},
+      {u: "UNIT 3: TEENAGERS", w: "concentration", p: "n", m: "sự tập trung"},
+      {u: "UNIT 3: TEENAGERS", w: "connect", p: "v", m: "kết nối"},
+      {u: "UNIT 3: TEENAGERS", w: "connection", p: "n", m: "sự kết nối"},
+      {u: "UNIT 3: TEENAGERS", w: "connected", p: "adj", m: "được kết nối"},
+      {u: "UNIT 3: TEENAGERS", w: "disconnected", p: "adj", m: "bị ngắt kết nối"},
+      {u: "UNIT 3: TEENAGERS", w: "expect", p: "v", m: "mong đợi, kỳ vọng"},
+      {u: "UNIT 3: TEENAGERS", w: "expectation", p: "n", m: "sự mong đợi, kỳ vọng"},
+      {u: "UNIT 3: TEENAGERS", w: "mature", p: "adj/v", m: "trưởng thành, làm trưởng thành"},
+      {u: "UNIT 3: TEENAGERS", w: "maturity", p: "n", m: "sự trưởng thành"},
+      // UNIT 4
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "community", p: "n", m: "cộng đồng"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "communal", p: "adj", m: "thuộc về cộng đồng, chung"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "peace", p: "n", m: "hòa bình"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "peaceful", p: "adj", m: "hòa bình, yên bình"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "peacefully", p: "adv", m: "một cách hòa bình"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "inform", p: "v", m: "thông báo, cung cấp thông tin"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "informative", p: "adj", m: "cung cấp nhiều thông tin, bổ ích"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "informatively", p: "adv", m: "một cách bổ ích, giàu thông tin"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "information", p: "n", m: "thông tin"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "complicate", p: "v", m: "làm phức tạp"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "complicated", p: "adj", m: "phức tạp"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "complication", p: "n", m: "sự phức tạp, biến chứng"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "minority", p: "n", m: "thiểu số"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "minor", p: "adj", m: "nhỏ, thứ yếu, vị thành niên"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "curious", p: "adj", m: "tò mò"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "curiously", p: "adv", m: "một cách tò mò"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "curiosity", p: "n", m: "sự tò mò"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "wood", p: "n", m: "gỗ"},
+      {u: "UNIT 4: ETHNIC GROUPS OF VIETNAM", w: "wooden", p: "adj", m: "bằng gỗ"},
+      // UNIT 5
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "tradition", p: "n", m: "truyền thống"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "traditional", p: "adj", m: "truyền thống"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "traditionally", p: "adv", m: "theo truyền thống"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "village", p: "n", m: "làng"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "villager", p: "n", m: "người dân làng"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "decorate", p: "v", m: "trang trí"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "decorative", p: "adj", m: "mang tính trang trí"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "decoration", p: "n", m: "sự trang trí, đồ trang trí"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "decorator", p: "n", m: "người trang trí"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "acrobatics", p: "n", m: "môn nhào lộn, ảo thuật thể dục"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "acrobat", p: "n", m: "diễn viên nhào lộn"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "acrobatic", p: "adj", m: "thuộc về nhào lộn"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "acrobatically", p: "adv", m: "một cách nhào lộn"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "accept", p: "v", m: "chấp nhận"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "acceptable", p: "adj", m: "có thể chấp nhận được"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "acceptably", p: "adv", m: "một cách có thể chấp nhận"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "acceptance", p: "n", m: "sự chấp nhận"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "acceptability", p: "n", m: "tính có thể chấp nhận được"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "admire", p: "v", m: "ngưỡng mộ, khâm phục"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "admirable", p: "adj", m: "đáng ngưỡng mộ"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "admirably", p: "adv", m: "một cách đáng ngưỡng mộ"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "admiration", p: "n", m: "sự ngưỡng mộ"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "admirer", p: "n", m: "người ngưỡng mộ"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "coast", p: "n", m: "bờ biển"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "coastal", p: "adj", m: "thuộc về bờ biển, ven biển"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "contest", p: "n/v", m: "cuộc thi, thi đấu, tranh giành"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "contestant", p: "n", m: "thí sinh"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "oblige", p: "v", m: "bắt buộc, làm ơn"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "obligation", p: "n", m: "nghĩa vụ, bổn phận"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "obligatory", p: "adj", m: "bắt buộc"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "social", p: "adj", m: "xã hội, thích giao tiếp"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "society", p: "n", m: "xã hội"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "sociable", p: "adj", m: "hòa đồng, thích giao tiếp"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "sociability", p: "n", m: "tính hòa đồng"},
+      {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "sociably", p: "adv", m: "một cách hòa đồng"}
+    ];
+
+    let masterVocab = [...defaultVocab];
+    let playlist = [...masterVocab];
+    let currentUnit = 'ALL';
+    let index = 0;
+    let isPlaying = true;
+    let loopCount = 1;
+    let timerId = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function clearTimers() {
+      if (timerId) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+    }
+
+    function buildUnitBar() {
+      const bar = document.getElementById('unitBar');
+      bar.innerHTML = '';
+      const units = ['ALL', ...new Set(masterVocab.map(x => x.u))];
+      units.forEach(u => {
+        const btn = document.createElement('button');
+        btn.className = 'unit-chip' + (u === currentUnit ? ' active' : '');
+        btn.innerText = u === 'ALL' ? `Tất cả (${masterVocab.length})` : u.split(':')[0];
+        btn.title = u === 'ALL' ? 'Tất cả các từ' : u;
+        btn.onclick = () => applyFilter(u);
+        bar.appendChild(btn);
+      });
+    }
+
+    function applyFilter(unitName) {
+      currentUnit = unitName;
+      clearTimers();
+      speechSynthesis.cancel();
+      const filtered = unitName === 'ALL' ? [...masterVocab] : masterVocab.filter(x => x.u === unitName);
+      if (document.getElementById('shuffleToggle').checked) {
+        for (let i = filtered.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+        }
+      }
+      playlist = filtered;
+      index = 0;
+      loopCount = 1;
+      buildUnitBar();
+      renderList();
+      if (playlist.length > 0) {
+        updateCardUI();
+        if (isPlaying) playCurrent();
+      }
+    }
+
+    function renderList() {
+      const list = document.getElementById('vocabList');
+      document.getElementById('listCount').innerText = playlist.length;
+      list.innerHTML = '';
+      playlist.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'vocab-item' + (idx === index ? ' active' : '');
+        row.id = `vitem-${idx}`;
+        row.innerHTML = `
+          <div class="vocab-item-left">
+            <span class="vocab-word">${item.w}</span>
+            ${item.p ? `<span class="vocab-pos">(${item.p})</span>` : ''}
+          </div>
+          <div class="vocab-meaning">${item.m}</div>
+        `;
+        row.onclick = () => {
+          index = idx;
+          clearTimers();
+          speechSynthesis.cancel();
+          isPlaying = true;
+          updatePlayBtn();
+          playCurrent();
+        };
+        list.appendChild(row);
+      });
+    }
+
+    function updateMeaningVisibility() {
+      const hide = document.getElementById('hideMeaningToggle').checked;
+      document.getElementById('meaningDisplay').classList.toggle('hidden', hide);
+    }
+
+    function updateCardUI() {
+      if (playlist.length === 0) return;
+      const item = playlist[index];
+      document.getElementById('unitLabel').innerText = item.u;
+      document.getElementById('wordDisplay').innerText = item.w;
+      const posEl = document.getElementById('posDisplay');
+      if (item.p) {
+        posEl.style.display = 'inline-block';
+        posEl.innerText = item.p;
+      } else {
+        posEl.style.display = 'none';
+      }
+      document.getElementById('meaningDisplay').innerText = item.m;
+      updateMeaningVisibility();
+
+      document.getElementById('counterText').innerText = `Từ ${index + 1} / ${playlist.length}`;
+      document.getElementById('loopText').innerText = `Vòng lặp: ${loopCount}`;
+      const pct = ((index + 1) / playlist.length) * 100;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      document.querySelectorAll('.vocab-item').forEach(el => el.classList.remove('active'));
+      const activeEl = document.getElementById(`vitem-${index}`);
+      if (activeEl) {
+        activeEl.classList.add('active');
+      }
+    }
+
+    function updatePlayBtn() {
+      const btn = document.getElementById('btnToggle');
+      const dot = document.getElementById('statusDot');
+      const stage = document.getElementById('stage');
+      if (isPlaying) {
+        btn.innerText = '⏸ Tạm dừng';
+        btn.classList.remove('paused');
+        dot.classList.add('pulse');
+        stage.classList.add('speaking');
+        document.getElementById('statusText').innerText = 'Đang tự động đọc...';
+      } else {
+        btn.innerText = '▶ Tiếp tục';
+        btn.classList.add('paused');
+        dot.classList.remove('pulse');
+        stage.classList.remove('speaking');
+        document.getElementById('statusText').innerText = 'Đã tạm dừng';
+      }
+    }
+
+    function speakText(text, lang, callback) {
+      if (!isPlaying) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      u.rate = parseFloat(document.getElementById('rate').value);
+      u.onend = () => { if (isPlaying) callback(); };
+      u.onerror = () => { if (isPlaying) callback(); };
+      speechSynthesis.speak(u);
+    }
+
+    function speakEnglishRepeatedly(word, timesLeft, onDone) {
+      if (!isPlaying) return;
+      if (timesLeft <= 0) {
+        onDone();
+        return;
+      }
+      speakText(word, 'en-US', () => {
+        timerId = setTimeout(() => {
+          speakEnglishRepeatedly(word, timesLeft - 1, onDone);
+        }, timesLeft > 1 ? 350 : 400);
+      });
+    }
+
+    function playCurrent() {
+      clearTimers();
+      if (!isPlaying || playlist.length === 0) return;
+      updateCardUI();
+      updatePlayBtn();
+      const item = playlist[index];
+      const repeatEn = parseInt(document.getElementById('enRepeat').value, 10) || 1;
+
+      speakEnglishRepeatedly(item.w, repeatEn, () => {
+        if (!item.m) {
+          timerId = setTimeout(() => advanceWord(), 700);
+          return;
+        }
+        speakText(item.m, 'vi-VN', () => {
+          timerId = setTimeout(() => advanceWord(), 850);
+        });
+      });
+    }
+
+    function advanceWord() {
+      index++;
+      if (index >= playlist.length) {
+        index = 0;
+        loopCount++;
+        showToast(`🎉 Há Cảo giỏi quá! Hoàn thành vòng ${loopCount - 1}, bắt đầu lặp lại nhé!`);
+      }
+      playCurrent();
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        isPlaying = false;
+        clearTimers();
+        speechSynthesis.cancel();
+        updatePlayBtn();
+      } else {
+        isPlaying = true;
+        updatePlayBtn();
+        playCurrent();
+      }
+    }
+
+    function nextWord() {
+      clearTimers();
+      speechSynthesis.cancel();
+      index = (index + 1) % playlist.length;
+      if (index === 0) loopCount++;
+      if (isPlaying) playCurrent(); else updateCardUI();
+    }
+
+    function prevWord() {
+      clearTimers();
+      speechSynthesis.cancel();
+      index = (index - 1 + playlist.length) % playlist.length;
+      if (isPlaying) playCurrent(); else updateCardUI();
+    }
+
+    function replayWord() {
+      clearTimers();
+      speechSynthesis.cancel();
+      isPlaying = true;
+      playCurrent();
+    }
+
+    // Parse imported TXT / CSV file
+    function parseVocabText(text) {
+      const lines = text.split(/\r?\n/);
+      let currentHeader = "DANH SÁCH MỚI";
+      const result = [];
+
+      for (let raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+
+        // Detect Unit heading
+        if (/^(UNIT|BÀI|CHỦ ĐỀ)\s+\d+/i.test(line) && !line.includes(': ')) {
+          currentHeader = line;
+          continue;
+        }
+        if (/^UNIT\s+\d+\s*[.:-]/i.test(line) && !/\([a-z\/]+\)/i.test(line)) {
+          currentHeader = line;
+          continue;
+        }
+
+        // Format 1: word (pos): meaning
+        let m1 = line.match(/^([^:(]+?)\s*\(([^)]+)\)\s*[:\-]\s*(.+)$/);
+        if (m1) {
+          result.push({ u: currentHeader, w: m1[1].trim(), p: m1[2].trim(), m: m1[3].trim() });
+          continue;
+        }
+
+        // Format 2: CSV word, pos, meaning or word, meaning
+        if (line.includes(',')) {
+          const parts = line.split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+          if (parts.length >= 3 && !/^(word|từ)$/i.test(parts[0])) {
+            result.push({ u: currentHeader, w: parts[0], p: parts[1], m: parts.slice(2).join(', ') });
+            continue;
+          } else if (parts.length === 2 && !/^(word|từ)$/i.test(parts[0])) {
+            result.push({ u: currentHeader, w: parts[0], p: '', m: parts[1] });
+            continue;
+          }
+        }
+
+        // Format 3: word: meaning  OR  word - meaning
+        let m3 = line.match(/^([^:\-]+?)\s*[:\-]\s*(.+)$/);
+        if (m3) {
+          result.push({ u: currentHeader, w: m3[1].trim(), p: '', m: m3[2].trim() });
+        }
+      }
+      return result;
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const parsed = parseVocabText(e.target.result);
+        if (parsed.length === 0) {
+          showToast('⚠️ Không tìm thấy từ vựng hợp lệ trong file.');
+          return;
+        }
+        masterVocab = parsed;
+        currentUnit = 'ALL';
+        isPlaying = true;
+        applyFilter('ALL');
+        showToast(`✅ Đã tải thành công ${parsed.length} từ vựng từ file!`);
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      handleFile(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    function downloadTemplate() {
+      const sample = [
+        "UNIT 1: FAMILY",
+        "family (n): gia đình",
+        "happy (adj): vui vẻ, hạnh phúc",
+        "support (v): ủng hộ, hỗ trợ",
+        "",
+        "UNIT 2: SCHOOL",
+        "classroom (n): phòng học",
+        "homework (n): bài tập về nhà"
+      ].join("\n");
+      const blob = new Blob([sample], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "mau-tu-vung-ha-cao.txt";
+      a.click();
+    }
+
+    function resetDefault() {
+      masterVocab = [...defaultVocab];
+      currentUnit = 'ALL';
+      isPlaying = true;
+      applyFilter('ALL');
+      showToast('↺ Đã quay về danh sách Unit 1–5 mặc định!');
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      applyFilter('ALL');
+    });
+
+    document.addEventListener('click', () => {
+      if (isPlaying && !speechSynthesis.speaking) {
+        playCurrent();
+      }
+    }, { once: true });
+  </script>
+</body>
+</html>
