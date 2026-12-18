@@ -116,6 +116,37 @@
       box-shadow: 0 6px 16px rgba(30, 58, 138, 0.3);
     }
 
+    .set-bar {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: -6px auto 16px;
+      background: white;
+      border-radius: 12px;
+      padding: 4px;
+      width: fit-content;
+      box-shadow: 0 2px 10px rgba(30, 58, 138, 0.12);
+    }
+
+    .set-chip {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .set-chip:hover { color: var(--primary); }
+
+    .set-chip.active {
+      background: var(--secondary);
+      color: white;
+    }
+
     .unit-bar {
       display: flex;
       flex-wrap: wrap;
@@ -568,6 +599,8 @@
 
     <!-- Subject switcher -->
     <div class="subject-bar" id="subjectBar"></div>
+    <!-- Set switcher (môn có nhiều bộ thẻ, vd Tiếng Anh: Lớp 8 / IELTS) -->
+    <div class="set-bar" id="setBar"></div>
 
     <div class="card">
       <!-- Unit Filter Bar -->
@@ -846,11 +879,133 @@
       {u: "UNIT 5: OUR CUSTOMS AND TRADITIONS", w: "sociably", i: "ˈsəʊ.ʃə.bli", p: "adv", m: "một cách hòa đồng"}
     ];
 
+    /* Từ vựng IELTS theo chủ đề hay gặp trong Speaking và Writing (band 5.5–7).
+       Phiên âm Anh-Anh kiểu Cambridge như bộ Global Success. */
+    const ieltsVocab = [
+      {u: "EDUCATION: GIÁO DỤC", w: "curriculum", i: "kəˈrɪk.jə.ləm", p: "n", m: "chương trình giảng dạy"},
+      {u: "EDUCATION: GIÁO DỤC", w: "tuition", i: "tjuːˈɪʃ.ən", p: "n", m: "học phí, sự giảng dạy"},
+      {u: "EDUCATION: GIÁO DỤC", w: "academic", i: "ˌæk.əˈdem.ɪk", p: "adj", m: "thuộc về học thuật"},
+      {u: "EDUCATION: GIÁO DỤC", w: "literacy", i: "ˈlɪt.ər.ə.si", p: "n", m: "khả năng đọc viết"},
+      {u: "EDUCATION: GIÁO DỤC", w: "compulsory", i: "kəmˈpʌl.sər.i", p: "adj", m: "bắt buộc"},
+      {u: "EDUCATION: GIÁO DỤC", w: "assignment", i: "əˈsaɪn.mənt", p: "n", m: "bài tập, nhiệm vụ được giao"},
+      {u: "EDUCATION: GIÁO DỤC", w: "qualification", i: "ˌkwɒl.ɪ.fɪˈkeɪ.ʃən", p: "n", m: "bằng cấp, trình độ chuyên môn"},
+      {u: "EDUCATION: GIÁO DỤC", w: "vocational", i: "vəʊˈkeɪ.ʃən.əl", p: "adj", m: "thuộc về dạy nghề, hướng nghiệp"},
+      {u: "EDUCATION: GIÁO DỤC", w: "discipline", i: "ˈdɪs.ə.plɪn", p: "n", m: "kỷ luật, ngành học"},
+      {u: "EDUCATION: GIÁO DỤC", w: "motivation", i: "ˌməʊ.tɪˈveɪ.ʃən", p: "n", m: "động lực"},
+      {u: "EDUCATION: GIÁO DỤC", w: "acquire", i: "əˈkwaɪə", p: "v", m: "tiếp thu, đạt được (kiến thức, kỹ năng)"},
+      {u: "EDUCATION: GIÁO DỤC", w: "graduate", i: "ˈɡrædʒ.u.eɪt", p: "v", m: "tốt nghiệp"},
+      {u: "EDUCATION: GIÁO DỤC", w: "scholarship", i: "ˈskɒl.ə.ʃɪp", p: "n", m: "học bổng"},
+      {u: "EDUCATION: GIÁO DỤC", w: "knowledge", i: "ˈnɒl.ɪdʒ", p: "n", m: "kiến thức"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "pollution", i: "pəˈluː.ʃən", p: "n", m: "sự ô nhiễm"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "emission", i: "iˈmɪʃ.ən", p: "n", m: "khí thải, sự phát thải"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "sustainable", i: "səˈsteɪ.nə.bəl", p: "adj", m: "bền vững"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "renewable", i: "rɪˈnjuː.ə.bəl", p: "adj", m: "có thể tái tạo"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "biodiversity", i: "ˌbaɪ.əʊ.daɪˈvɜː.sə.ti", p: "n", m: "đa dạng sinh học"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "deforestation", i: "diːˌfɒr.ɪˈsteɪ.ʃən", p: "n", m: "nạn phá rừng"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "conservation", i: "ˌkɒn.səˈveɪ.ʃən", p: "n", m: "sự bảo tồn"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "habitat", i: "ˈhæb.ɪ.tæt", p: "n", m: "môi trường sống (của sinh vật)"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "endangered", i: "ɪnˈdeɪn.dʒəd", p: "adj", m: "có nguy cơ tuyệt chủng"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "extinction", i: "ɪkˈstɪŋk.ʃən", p: "n", m: "sự tuyệt chủng"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "drought", i: "draʊt", p: "n", m: "hạn hán"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "contaminate", i: "kənˈtæm.ɪ.neɪt", p: "v", m: "làm ô nhiễm, làm nhiễm bẩn"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "climate", i: "ˈklaɪ.mət", p: "n", m: "khí hậu"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "degrade", i: "dɪˈɡreɪd", p: "v", m: "làm suy thoái"},
+      {u: "ENVIRONMENT: MÔI TRƯỜNG", w: "recycle", i: "ˌriːˈsaɪ.kəl", p: "v", m: "tái chế"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "innovation", i: "ˌɪn.əˈveɪ.ʃən", p: "n", m: "sự đổi mới, sáng kiến"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "device", i: "dɪˈvaɪs", p: "n", m: "thiết bị"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "automation", i: "ˌɔː.təˈmeɪ.ʃən", p: "n", m: "sự tự động hoá"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "artificial", i: "ˌɑː.tɪˈfɪʃ.əl", p: "adj", m: "nhân tạo"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "digital", i: "ˈdɪdʒ.ɪ.təl", p: "adj", m: "kỹ thuật số"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "addiction", i: "əˈdɪk.ʃən", p: "n", m: "sự nghiện"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "privacy", i: "ˈprɪv.ə.si", p: "n", m: "sự riêng tư"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "breakthrough", i: "ˈbreɪk.θruː", p: "n", m: "bước đột phá"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "obsolete", i: "ˈɒb.səl.iːt", p: "adj", m: "lỗi thời"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "access", i: "ˈæk.ses", p: "n/v", m: "sự truy cập, tiếp cận"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "efficient", i: "ɪˈfɪʃ.ənt", p: "adj", m: "hiệu quả, năng suất"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "rely", i: "rɪˈlaɪ", p: "v", m: "dựa vào, phụ thuộc vào"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "interact", i: "ˌɪn.təˈrækt", p: "v", m: "tương tác"},
+      {u: "TECHNOLOGY: CÔNG NGHỆ", w: "cutting-edge", i: "ˌkʌt.ɪŋˈedʒ", p: "adj", m: "tiên tiến nhất, hiện đại nhất"},
+      {u: "HEALTH: SỨC KHOẺ", w: "nutrition", i: "njuːˈtrɪʃ.ən", p: "n", m: "dinh dưỡng"},
+      {u: "HEALTH: SỨC KHOẺ", w: "obesity", i: "əʊˈbiː.sə.ti", p: "n", m: "bệnh béo phì"},
+      {u: "HEALTH: SỨC KHOẺ", w: "sedentary", i: "ˈsed.ən.tər.i", p: "adj", m: "ít vận động"},
+      {u: "HEALTH: SỨC KHOẺ", w: "diet", i: "ˈdaɪ.ət", p: "n", m: "chế độ ăn uống"},
+      {u: "HEALTH: SỨC KHOẺ", w: "immune", i: "ɪˈmjuːn", p: "adj", m: "miễn dịch"},
+      {u: "HEALTH: SỨC KHOẺ", w: "symptom", i: "ˈsɪmp.təm", p: "n", m: "triệu chứng"},
+      {u: "HEALTH: SỨC KHOẺ", w: "prevention", i: "prɪˈven.ʃən", p: "n", m: "sự phòng ngừa"},
+      {u: "HEALTH: SỨC KHOẺ", w: "treatment", i: "ˈtriːt.mənt", p: "n", m: "sự điều trị"},
+      {u: "HEALTH: SỨC KHOẺ", w: "well-being", i: "ˌwelˈbiː.ɪŋ", p: "n", m: "sức khoẻ và hạnh phúc, sự khoẻ mạnh"},
+      {u: "HEALTH: SỨC KHOẺ", w: "mental", i: "ˈmen.təl", p: "adj", m: "thuộc về tinh thần"},
+      {u: "HEALTH: SỨC KHOẺ", w: "chronic", i: "ˈkrɒn.ɪk", p: "adj", m: "mãn tính, kéo dài"},
+      {u: "HEALTH: SỨC KHOẺ", w: "balanced", i: "ˈbæl.ənst", p: "adj", m: "cân bằng"},
+      {u: "HEALTH: SỨC KHOẺ", w: "consume", i: "kənˈsjuːm", p: "v", m: "tiêu thụ, ăn uống"},
+      {u: "HEALTH: SỨC KHOẺ", w: "epidemic", i: "ˌep.ɪˈdem.ɪk", p: "n", m: "dịch bệnh"},
+      {u: "WORK: CÔNG VIỆC", w: "employee", i: "ɪmˈplɔɪ.iː", p: "n", m: "nhân viên, người lao động"},
+      {u: "WORK: CÔNG VIỆC", w: "employer", i: "ɪmˈplɔɪ.ə", p: "n", m: "người sử dụng lao động, chủ"},
+      {u: "WORK: CÔNG VIỆC", w: "unemployment", i: "ˌʌn.ɪmˈplɔɪ.mənt", p: "n", m: "tình trạng thất nghiệp"},
+      {u: "WORK: CÔNG VIỆC", w: "career", i: "kəˈrɪə", p: "n", m: "sự nghiệp"},
+      {u: "WORK: CÔNG VIỆC", w: "salary", i: "ˈsæl.ər.i", p: "n", m: "tiền lương"},
+      {u: "WORK: CÔNG VIỆC", w: "promotion", i: "prəˈməʊ.ʃən", p: "n", m: "sự thăng chức"},
+      {u: "WORK: CÔNG VIỆC", w: "colleague", i: "ˈkɒl.iːɡ", p: "n", m: "đồng nghiệp"},
+      {u: "WORK: CÔNG VIỆC", w: "skilled", i: "skɪld", p: "adj", m: "có tay nghề, lành nghề"},
+      {u: "WORK: CÔNG VIỆC", w: "productive", i: "prəˈdʌk.tɪv", p: "adj", m: "năng suất, hiệu quả"},
+      {u: "WORK: CÔNG VIỆC", w: "flexible", i: "ˈflek.sə.bəl", p: "adj", m: "linh hoạt"},
+      {u: "WORK: CÔNG VIỆC", w: "responsibility", i: "rɪˌspɒn.səˈbɪl.ə.ti", p: "n", m: "trách nhiệm"},
+      {u: "WORK: CÔNG VIỆC", w: "ambitious", i: "æmˈbɪʃ.əs", p: "adj", m: "có hoài bão, tham vọng"},
+      {u: "WORK: CÔNG VIỆC", w: "workload", i: "ˈwɜːk.ləʊd", p: "n", m: "khối lượng công việc"},
+      {u: "WORK: CÔNG VIỆC", w: "retire", i: "rɪˈtaɪə", p: "v", m: "nghỉ hưu"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "urban", i: "ˈɜː.bən", p: "adj", m: "thuộc về đô thị, thành thị"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "rural", i: "ˈrʊə.rəl", p: "adj", m: "thuộc về nông thôn"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "infrastructure", i: "ˈɪn.frəˌstrʌk.tʃə", p: "n", m: "cơ sở hạ tầng"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "congestion", i: "kənˈdʒes.tʃən", p: "n", m: "sự tắc nghẽn (giao thông)"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "overpopulation", i: "ˌəʊ.və.pɒp.jəˈleɪ.ʃən", p: "n", m: "sự quá tải dân số"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "migrate", i: "maɪˈɡreɪt", p: "v", m: "di cư"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "residential", i: "ˌrez.ɪˈden.ʃəl", p: "adj", m: "thuộc khu dân cư"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "facility", i: "fəˈsɪl.ə.ti", p: "n", m: "cơ sở vật chất, tiện ích"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "inequality", i: "ˌɪn.ɪˈkwɒl.ə.ti", p: "n", m: "sự bất bình đẳng"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "poverty", i: "ˈpɒv.ə.ti", p: "n", m: "sự nghèo đói"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "generation", i: "ˌdʒen.əˈreɪ.ʃən", p: "n", m: "thế hệ"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "volunteer", i: "ˌvɒl.ənˈtɪə", p: "n/v", m: "tình nguyện viên, tình nguyện"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "authority", i: "ɔːˈθɒr.ə.ti", p: "n", m: "chính quyền, quyền lực"},
+      {u: "SOCIETY: XÃ HỘI VÀ ĐÔ THỊ", w: "crime", i: "kraɪm", p: "n", m: "tội phạm, tội ác"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "tourism", i: "ˈtʊə.rɪ.zəm", p: "n", m: "ngành du lịch"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "destination", i: "ˌdes.tɪˈneɪ.ʃən", p: "n", m: "điểm đến"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "heritage", i: "ˈher.ɪ.tɪdʒ", p: "n", m: "di sản"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "landmark", i: "ˈlænd.mɑːk", p: "n", m: "địa danh, công trình nổi bật"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "itinerary", i: "aɪˈtɪn.ər.ər.i", p: "n", m: "lịch trình chuyến đi"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "accommodation", i: "əˌkɒm.əˈdeɪ.ʃən", p: "n", m: "chỗ ở"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "souvenir", i: "ˌsuː.vənˈɪə", p: "n", m: "quà lưu niệm"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "diverse", i: "daɪˈvɜːs", p: "adj", m: "đa dạng"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "custom", i: "ˈkʌs.təm", p: "n", m: "phong tục"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "explore", i: "ɪkˈsplɔː", p: "v", m: "khám phá"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "globalisation", i: "ˌɡləʊ.bəl.aɪˈzeɪ.ʃən", p: "n", m: "sự toàn cầu hoá"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "preserve", i: "prɪˈzɜːv", p: "v", m: "bảo tồn, giữ gìn"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "exotic", i: "ɪɡˈzɒt.ɪk", p: "adj", m: "kỳ lạ, đến từ xứ khác"},
+      {u: "TRAVEL: DU LỊCH VÀ VĂN HOÁ", w: "crowded", i: "ˈkraʊ.dɪd", p: "adj", m: "đông đúc"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "significant", i: "sɪɡˈnɪf.ɪ.kənt", p: "adj", m: "đáng kể, quan trọng"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "approximately", i: "əˈprɒk.sɪ.mət.li", p: "adv", m: "xấp xỉ, khoảng"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "fluctuate", i: "ˈflʌk.tʃu.eɪt", p: "v", m: "dao động, lên xuống thất thường"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "decline", i: "dɪˈklaɪn", p: "v/n", m: "giảm, sự suy giảm"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "considerable", i: "kənˈsɪd.ər.ə.bəl", p: "adj", m: "đáng kể, khá lớn"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "advantage", i: "ədˈvɑːn.tɪdʒ", p: "n", m: "lợi thế, ưu điểm"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "drawback", i: "ˈdrɔː.bæk", p: "n", m: "nhược điểm, hạn chế"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "consequence", i: "ˈkɒn.sɪ.kwəns", p: "n", m: "hậu quả, kết quả"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "crucial", i: "ˈkruː.ʃəl", p: "adj", m: "cốt yếu, rất quan trọng"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "beneficial", i: "ˌben.ɪˈfɪʃ.əl", p: "adj", m: "có lợi, có ích"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "tackle", i: "ˈtæk.əl", p: "v", m: "giải quyết (vấn đề)"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "furthermore", i: "ˌfɜː.ðəˈmɔː", p: "adv", m: "hơn nữa, ngoài ra"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "whereas", i: "weəˈræz", p: "conj", m: "trong khi (dùng để đối lập)"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "nevertheless", i: "ˌnev.ə.ðəˈles", p: "adv", m: "tuy nhiên, dù vậy"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "evidence", i: "ˈev.ɪ.dəns", p: "n", m: "bằng chứng"},
+      {u: "ACADEMIC: TỪ HỌC THUẬT CHO WRITING", w: "estimate", i: "ˈes.tɪ.meɪt", p: "v", m: "ước tính"}
+    ];
+
     /* ================================================================
        Danh sách môn học. Muốn thêm môn mới: thêm một mục vào SUBJECTS.
        Mỗi thẻ có dạng {u: chủ đề, w: mặt trước, p: nhãn nhỏ, m: mặt sau}
        và có thể thêm s / ms là cách đọc mặt trước / mặt sau khi chữ
        hiển thị có ký hiệu khó đọc (công thức, số mũ...).
+       Một môn có thể có nhiều bộ thẻ: thêm mảng sets [{id, name, deck,
+       resetLabel, subtitle}]; bộ đầu tiên là bộ mặc định của môn.
        ================================================================ */
     const SUBJECTS = [
       {
@@ -862,6 +1017,11 @@
         importHint: 'Mỗi dòng một từ: <code>word (n): nghĩa</code>, <code>word, n, nghĩa</code> hoặc bảng 2–3 cột (Từ | Loại từ | Nghĩa). Có thể kèm dòng tiêu đề <code>UNIT ...</code> và phiên âm: <code>word /ˈwɜːd/ (n): nghĩa</code>.',
         resetLabel: 'Về Unit 1–5 mặc định',
         deck: defaultVocab,
+        sets: [
+          {id: 'gs8', name: 'Lớp 8 Global Success', deck: defaultVocab, resetLabel: 'Về Unit 1–5 mặc định'},
+          {id: 'ielts', name: 'IELTS', deck: ieltsVocab, resetLabel: 'Về bộ IELTS mặc định',
+           subtitle: 'Từ vựng IELTS theo chủ đề • Tự động đọc Anh – Việt • Hỗ trợ nhập file mới'}
+        ],
         template: [
           'UNIT 1: FAMILY', 'family /ˈfæm.əl.i/ (n): gia đình', 'happy (adj): vui vẻ, hạnh phúc', 'support (v): ủng hộ, hỗ trợ', '',
           'UNIT 2: SCHOOL', 'classroom (n): phòng học', 'homework (n): bài tập về nhà'
@@ -980,7 +1140,26 @@
     };
 
     let subject = SUBJECTS.find(x => x.id === Store.get('subject')) || SUBJECTS[0];
-    let masterVocab = Store.get('deck.' + subject.id) || [...subject.deck];
+
+    // Bộ thẻ đang chọn của môn hiện tại (null nếu môn chỉ có một bộ)
+    function currentSet() {
+      if (!subject.sets) return null;
+      return subject.sets.find(x => x.id === Store.get('set.' + subject.id)) || subject.sets[0];
+    }
+    // Bộ đầu tiên giữ khoá lưu cũ 'deck.<môn>' để không mất file đã nhập trước đây
+    function deckKey() {
+      const set = currentSet();
+      return 'deck.' + subject.id + (set && set !== subject.sets[0] ? '.' + set.id : '');
+    }
+    function defaultDeck() {
+      const set = currentSet();
+      return set ? set.deck : subject.deck;
+    }
+    function loadDeck() {
+      return Store.get(deckKey()) || [...defaultDeck()];
+    }
+
+    let masterVocab = loadDeck();
     let playlist = [...masterVocab];
     let currentUnit = 'ALL';
     let index = 0;
@@ -1014,18 +1193,43 @@
       });
     }
 
+    function buildSetBar() {
+      const bar = document.getElementById('setBar');
+      bar.innerHTML = '';
+      const active = currentSet();
+      bar.style.display = active ? '' : 'none';
+      if (!active) return;
+      subject.sets.forEach(set => {
+        const btn = document.createElement('button');
+        btn.className = 'set-chip' + (set === active ? ' active' : '');
+        btn.innerText = set.name;
+        btn.onclick = () => selectSet(set.id);
+        bar.appendChild(btn);
+      });
+    }
+
+    function selectSet(id) {
+      if (currentSet().id === id) return;
+      Store.set('set.' + subject.id, id);
+      masterVocab = loadDeck();
+      applySubjectUI();
+      applyFilter('ALL');
+    }
+
     function applySubjectUI() {
+      const set = currentSet();
       document.getElementById('appTitle').innerText = subject.title;
-      document.getElementById('appSubtitle').innerText = subject.subtitle;
+      document.getElementById('appSubtitle').innerText = (set && set.subtitle) || subject.subtitle;
       document.title = `${subject.name} • Góc Học Tập`;
       document.getElementById('repeatLabel').innerText = subject.repeatLabel;
       document.getElementById('itemNoun').innerText = subject.noun;
       document.getElementById('importTitle').innerText = `📂 Nhập File ${subject.name} Mới`;
       document.getElementById('importHint').innerHTML = subject.importHint;
-      document.getElementById('btnReset').innerText = '↺ ' + subject.resetLabel;
+      document.getElementById('btnReset').innerText = '↺ ' + ((set && set.resetLabel) || subject.resetLabel);
       document.getElementById('hideMeaningLabel').innerText = subject.id === 'english' ? 'Ẩn nghĩa (Tự kiểm tra)' : 'Ẩn đáp án (Tự kiểm tra)';
       document.getElementById('ipaSetting').style.display = subject.id === 'english' ? '' : 'none';
       buildSubjectBar();
+      buildSetBar();
     }
 
     function selectSubject(id) {
@@ -1033,7 +1237,7 @@
       if (!next || next === subject) return;
       subject = next;
       Store.set('subject', id);
-      masterVocab = Store.get('deck.' + id) || [...subject.deck];
+      masterVocab = loadDeck();
       applySubjectUI();
       applyFilter('ALL');
     }
@@ -1500,7 +1704,7 @@
           return;
         }
         masterVocab = parsed;
-        Store.set('deck.' + subject.id, parsed);
+        Store.set(deckKey(), parsed);
         currentUnit = 'ALL';
         isPlaying = true;
         applyFilter('ALL');
@@ -1538,8 +1742,8 @@
     }
 
     function resetDefault() {
-      masterVocab = [...subject.deck];
-      Store.del('deck.' + subject.id);
+      masterVocab = [...defaultDeck()];
+      Store.del(deckKey());
       currentUnit = 'ALL';
       isPlaying = true;
       applyFilter('ALL');
