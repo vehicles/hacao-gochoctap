@@ -47,6 +47,18 @@
       background: white; border-right: 1px solid var(--border);
       display: flex; flex-direction: column; z-index: 30;
     }
+    .avatar-slot { position: relative; border: none; background: none; padding: 0; cursor: pointer; flex-shrink: 0; border-radius: 14px; line-height: 0; }
+    .avatar-slot .avatar-img { display: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #dbeafe; }
+    .avatar-slot.has-photo .logo { display: none; }
+    .avatar-slot.has-photo .avatar-img { display: block; }
+    .avatar-cam {
+      position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%;
+      background: white; font-size: 11px; line-height: 20px; text-align: center;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25); opacity: 0; transition: opacity 0.15s;
+    }
+    .avatar-slot:hover .avatar-cam { opacity: 1; }
+    .avatar-lg .logo, .avatar-lg .avatar-img { width: 64px !important; height: 64px !important; }
+    .mobile-header .avatar-slot .avatar-img { width: 36px; height: 36px; }
     .brand { display: flex; align-items: center; gap: 12px; padding: 24px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); }
     .logo { width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25); }
     .brand-name { font-family: 'Lora', serif; font-weight: 700; font-size: 16px; color: var(--text-main); line-height: 1.2; }
@@ -674,14 +686,14 @@
     <!-- Menu môn học (máy tính) -->
     <aside class="sidebar">
       <div class="brand">
-        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <button class="avatar-slot" onclick="pickAvatar()" title="Bấm để đổi ảnh đại diện"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
         <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs>
         <rect width="64" height="64" rx="16" fill="url(#lg)"/>
         <path d="M10 40 C10 22 54 22 54 40 Z" fill="#fff"/>
         <path d="M10 40 H54" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
         <path d="M22 27 L25 38 M32 24 L32 38 M42 27 L39 38" stroke="#93c5fd" stroke-width="2.6" stroke-linecap="round"/>
         <path d="M18 48 H46" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
-      </svg>
+      </svg><img class="avatar-img" alt="Ảnh đại diện"><span class="avatar-cam">📷</span></button>
         <div>
           <div class="brand-name">Há Cảo 🥟</div>
           <div class="brand-sub">Góc học tập • Lớp 8</div>
@@ -702,14 +714,14 @@
     <!-- Đầu trang (điện thoại) -->
     <header class="mobile-header">
       <div class="brand-mini">
-        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <button class="avatar-slot" onclick="pickAvatar()" title="Bấm để đổi ảnh đại diện"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
         <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs>
         <rect width="64" height="64" rx="16" fill="url(#lg2)"/>
         <path d="M10 40 C10 22 54 22 54 40 Z" fill="#fff"/>
         <path d="M10 40 H54" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
         <path d="M22 27 L25 38 M32 24 L32 38 M42 27 L39 38" stroke="#93c5fd" stroke-width="2.6" stroke-linecap="round"/>
         <path d="M18 48 H46" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
-      </svg>
+      </svg><img class="avatar-img" alt="Ảnh đại diện"><span class="avatar-cam">📷</span></button>
         <div>
           <div class="brand-name">Há Cảo 🥟</div>
           <div class="brand-sub">Góc học tập • Lớp 8</div>
@@ -865,6 +877,8 @@
 
   <div class="toast" id="toast"></div>
 
+  <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="onAvatarFile(this)">
+
   <!-- AI settings modal -->
   <div class="modal-backdrop" id="aiModal" onclick="if (event.target === this) AISettings.close()">
     <div class="modal">
@@ -872,6 +886,16 @@
         <h2><i data-lucide="settings-2"></i>Cài đặt</h2>
         <button class="modal-close" onclick="AISettings.close()" aria-label="Đóng"><i data-lucide="x"></i></button>
       </div>
+      <section class="modal-section" style="margin-bottom:12px;">
+        <div class="section-title"><i data-lucide="user-round"></i>Ảnh đại diện</div>
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <button class="avatar-slot avatar-lg" onclick="pickAvatar()" title="Đổi ảnh đại diện"><svg class="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1d4ed8"/><path d="M10 40 C10 22 54 22 54 40 Z" fill="#fff"/><path d="M18 48 H46" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/></svg><img class="avatar-img" alt="Ảnh đại diện"></button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-sm btn-upload" onclick="pickAvatar()">📷 Đổi ảnh</button>
+            <button class="btn-sm btn-ghost" onclick="removeAvatar()">Dùng lại logo</button>
+          </div>
+        </div>
+      </section>
       <section class="modal-section">
         <div class="section-title"><i data-lucide="sparkles"></i>Trợ lý AI giải bài</div>
         <div class="prov-group" id="provGroup">
@@ -1422,6 +1446,7 @@
       document.getElementById('itemNoun').innerText = subject.noun;
       document.getElementById('hideMeaningLabel').innerText = subject.id === 'english' ? 'Ẩn nghĩa (Tự kiểm tra)' : 'Ẩn đáp án (Tự kiểm tra)';
       document.getElementById('solverTitle').innerText = `🤖 Giải bài ${subject.name} bằng AI`;
+      Solver.switchTo(subject.id);
       document.getElementById('ipaSetting').style.display = subject.id === 'english' ? '' : 'none';
       buildNav();
       buildSetBar();
@@ -1933,8 +1958,32 @@
     }
 
     const Solver = (() => {
-      let images = []; // {mediaType, data, url}
-      let busy = false;
+      // Mỗi môn có phần giải bài riêng: ảnh, đề gõ thêm, lời giải.
+      // Lời giải và đề gõ được lưu lại (localStorage hacao.solve.<môn>), ảnh chỉ giữ trong phiên.
+      const states = {};
+      let cur = null;
+
+      function stateFor(id) {
+        if (!states[id]) {
+          const saved = Store.get('solve.' + id) || {};
+          states[id] = {
+            id, images: [], busy: false,
+            text: saved.text || '', hint: !!saved.hint,
+            answer: saved.answer || '', meta: saved.meta || '', error: ''
+          };
+        }
+        return states[id];
+      }
+      function persist(st) {
+        Store.set('solve.' + st.id, { text: st.text, hint: st.hint, answer: st.answer, meta: st.meta });
+      }
+      // Lưu những gì đang gõ trên màn hình vào môn hiện tại
+      function captureInputs() {
+        if (!cur) return;
+        cur.text = document.getElementById('solverText').value;
+        cur.hint = document.getElementById('solverHint').checked;
+        persist(cur);
+      }
 
       // Thu nhỏ ảnh (cạnh dài tối đa 1600px) để gửi nhanh và đỡ tốn
       function loadImage(file) {
@@ -1962,37 +2011,68 @@
       async function addFiles(files) {
         const list = [...files].filter(f => f.type.startsWith('image/'));
         if (!list.length) { showToast('⚠️ Chỉ nhận file ảnh.'); return; }
+        const st = cur;
         for (const f of list) {
-          try { images.push(await loadImage(f)); } catch (e) { showToast('⚠️ ' + e.message); }
+          try { st.images.push(await loadImage(f)); } catch (e) { showToast('⚠️ ' + e.message); }
         }
-        renderThumbs();
+        if (st === cur) renderThumbs();
       }
 
       function renderThumbs() {
         const box = document.getElementById('solverThumbs');
         box.innerHTML = '';
-        images.forEach((img, i) => {
+        cur.images.forEach((img, i) => {
           const d = document.createElement('div');
           d.className = 'solver-thumb';
           d.innerHTML = `<img src="${img.url}" alt="Ảnh đề ${i + 1}"><button title="Bỏ ảnh này">✕</button>`;
-          d.querySelector('button').onclick = () => { images.splice(i, 1); renderThumbs(); };
+          d.querySelector('button').onclick = () => { cur.images.splice(i, 1); renderThumbs(); };
           box.appendChild(d);
         });
       }
 
-      function clear() {
-        images = [];
-        renderThumbs();
-        document.getElementById('solverText').value = '';
+      function renderAnswer() {
+        const st = cur;
         const ans = document.getElementById('solverAnswer');
-        ans.className = 'solver-answer';
-        ans.innerHTML = '';
-        document.getElementById('solverMeta').textContent = '';
+        if (st.error) {
+          ans.className = 'solver-answer show error';
+          ans.textContent = '⚠️ ' + st.error;
+        } else if (st.answer) {
+          ans.className = 'solver-answer show';
+          ans.innerHTML = renderMarkdown(st.answer);
+        } else if (st.busy) {
+          ans.className = 'solver-answer show loading';
+          ans.textContent = '⏳ AI đang đọc đề và giải...';
+        } else {
+          ans.className = 'solver-answer';
+          ans.innerHTML = '';
+        }
+        document.getElementById('solverMeta').textContent = st.busy ? '' : st.meta;
+        const btn = document.getElementById('solverBtn');
+        btn.disabled = st.busy;
+        btn.textContent = st.busy ? '⏳ Đang giải...' : '✨ Giải bài';
       }
 
-      function buildPrompts() {
-        const hint = document.getElementById('solverHint').checked;
-        const extra = document.getElementById('solverText').value.trim();
+      // Gọi khi đổi môn: cất phần của môn cũ, hiện phần của môn mới
+      function switchTo(id) {
+        captureInputs();
+        cur = stateFor(id);
+        document.getElementById('solverText').value = cur.text;
+        document.getElementById('solverHint').checked = cur.hint;
+        renderThumbs();
+        renderAnswer();
+      }
+
+      function clear() {
+        Object.assign(cur, { images: [], text: '', answer: '', meta: '', error: '' });
+        document.getElementById('solverText').value = '';
+        persist(cur);
+        renderThumbs();
+        renderAnswer();
+      }
+
+      function buildPrompts(st) {
+        const hint = st.hint;
+        const extra = st.text.trim();
         const system = [
           `Bạn là gia sư môn ${subject.name} cho học sinh lớp 8 ở Việt Nam (chương trình GDPT 2018).`,
           'Luôn trả lời bằng tiếng Việt, giọng thân thiện, dễ hiểu với học sinh 13–14 tuổi.',
@@ -2003,47 +2083,46 @@
         const task = hint
           ? 'Chỉ đưa ra gợi ý và hướng làm cho từng câu (kiến thức cần dùng, bước đầu tiên nên làm), KHÔNG đưa ra lời giải đầy đủ hay đáp số, để học sinh tự làm.'
           : 'Chép lại ngắn gọn đề bài, rồi giải từng bước, giải thích vì sao làm như vậy, và ghi rõ đáp số cuối cùng của mỗi câu. Cuối cùng nêu 1–2 lỗi học sinh hay mắc ở dạng bài này.';
-        const prompt = (images.length ? `Đây là ${images.length} ảnh đề bài môn ${subject.name}. ` : '') + task
+        const prompt = (st.images.length ? `Đây là ${st.images.length} ảnh đề bài môn ${subject.name}. ` : '') + task
           + (extra ? `\n\nYêu cầu / đề bài học sinh gõ thêm:\n${extra}` : '');
         return { system, prompt };
       }
 
       async function solve() {
-        if (busy) return;
+        captureInputs();
+        const st = cur;
+        if (st.busy) return;
         const cfg = AISettings.current();
         if (!cfg.key) { showToast('⚙️ Hãy nhập key AI trước.'); AISettings.open(); return; }
         if (!cfg.model) { showToast('⚙️ Hãy chọn mô hình AI.'); AISettings.open(); return; }
-        if (!images.length && !document.getElementById('solverText').value.trim()) {
+        if (!st.images.length && !st.text.trim()) {
           showToast('📷 Hãy thêm ảnh đề hoặc gõ đề bài.'); return;
         }
-        busy = true;
-        const btn = document.getElementById('solverBtn');
-        btn.disabled = true; btn.textContent = '⏳ Đang giải...';
-        const ans = document.getElementById('solverAnswer');
-        ans.className = 'solver-answer show loading';
-        ans.textContent = `⏳ ${AI_PROVIDERS[cfg.provider].name} đang đọc đề và giải...`;
-        document.getElementById('solverMeta').textContent = '';
-        const { system, prompt } = buildPrompts();
+        const subjectName = subject.name;
+        Object.assign(st, { busy: true, answer: '', meta: '', error: '' });
+        renderAnswer();
+        const { system, prompt } = buildPrompts(st);
         try {
-          const text = await AIClient.solve(cfg, system, prompt, images, t => {
-            ans.className = 'solver-answer show';
-            ans.innerHTML = renderMarkdown(t);
+          const text = await AIClient.solve(cfg, system, prompt, st.images, t => {
+            st.answer = t;
+            if (st === cur) renderAnswer();
           });
-          ans.className = 'solver-answer show';
-          ans.innerHTML = renderMarkdown(text);
-          document.getElementById('solverMeta').textContent =
-            `Giải bởi ${AI_PROVIDERS[cfg.provider].name} (${cfg.model}). AI có thể sai, hãy kiểm tra lại các bước.`;
+          st.answer = text;
+          st.meta = `Giải bởi ${AI_PROVIDERS[cfg.provider].name} (${cfg.model}). AI có thể sai, hãy kiểm tra lại các bước.`;
         } catch (err) {
           console.error(err);
-          ans.className = 'solver-answer show error';
-          ans.textContent = '⚠️ ' + AIClient.explain(err);
+          st.error = AIClient.explain(err);
         } finally {
-          busy = false;
-          btn.disabled = false; btn.textContent = '✨ Giải bài';
+          st.busy = false;
+          persist(st);
+          if (st === cur) renderAnswer();
+          else showToast(`✅ Đã có lời giải môn ${subjectName}`);
         }
       }
 
       function init() {
+        document.getElementById('solverText').addEventListener('input', captureInputs);
+        document.getElementById('solverHint').addEventListener('change', captureInputs);
         document.getElementById('solverInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
         const drop = document.getElementById('solverDrop');
         drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('dragover'); });
@@ -2055,8 +2134,51 @@
         });
       }
 
-      return { solve, clear, init };
+      return { solve, clear, init, switchTo };
     })();
+
+    /* Ảnh đại diện (giống app Marketing): cắt vuông, thu nhỏ 320px, lưu trên máy */
+    function renderAvatar() {
+      const url = Store.get('avatar');
+      document.querySelectorAll('.avatar-slot').forEach(el => {
+        el.classList.toggle('has-photo', !!url);
+        const img = el.querySelector('.avatar-img');
+        if (url) img.src = url; else img.removeAttribute('src');
+      });
+    }
+    function pickAvatar() {
+      document.getElementById('avatarInput').click();
+    }
+    function onAvatarFile(input) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { showToast('⚠️ Hãy chọn một file ảnh'); return; }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const size = 320;
+        const side = Math.min(img.width, img.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+        try {
+          localStorage.setItem('hacao.avatar', JSON.stringify(canvas.toDataURL('image/jpeg', 0.85)));
+          renderAvatar();
+          showToast('✅ Đã đổi ảnh đại diện');
+        } catch (e) {
+          showToast('⚠️ Ảnh quá lớn, hãy thử ảnh khác');
+        }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); showToast('⚠️ Không đọc được ảnh này'); };
+      img.src = url;
+    }
+    function removeAvatar() {
+      Store.del('avatar');
+      renderAvatar();
+      showToast('Đã dùng lại logo Há Cảo');
+    }
 
     // Init
     window.addEventListener('DOMContentLoaded', () => {
@@ -2066,6 +2188,7 @@
       updatePlayBtn();
       selectTab(currentTab);
       Solver.init();
+      renderAvatar();
       document.getElementById('todayText').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
       refreshIcons();
     });
