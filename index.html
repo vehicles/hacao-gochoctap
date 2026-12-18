@@ -182,9 +182,24 @@
       .modal { border-radius: 24px 24px 0 0; padding: 20px; }
     }
     .modal .muted { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
-    .modal .field select + input { display: none; }
-    .modal .field select.hide { display: none; }
-    .modal .field select.hide + input { display: block; }
+    .tier-row { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; margin-top: 10px; font-size: 13px; }
+    .tier-row b { display: block; }
+    .tier-row small { color: var(--text-muted); font-size: 11px; }
+    .tier-row select, .tier-row input {
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 13px;
+      font-family: inherit; color: var(--text-main); background: #f8fafc; width: 100%;
+    }
+    @media (max-width: 480px) { .tier-row { grid-template-columns: 1fr; gap: 4px; } }
+    .mode-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .mode-btn {
+      font-family: inherit; text-align: left; border: 1.5px solid var(--border); background: white; border-radius: 14px;
+      padding: 10px 12px; cursor: pointer; color: var(--text-main); transition: all 0.15s;
+    }
+    .mode-btn b { display: block; font-size: 14px; }
+    .mode-btn small { color: var(--text-muted); font-size: 11px; }
+    .mode-btn.active { border-color: var(--primary); background: var(--soft); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12); }
+    .mode-btn.active b { color: var(--primary-dark); }
+    @media (max-width: 520px) { .mode-btn { padding: 8px; } .mode-btn b { font-size: 13px; } }
     .field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--text-main); }
     .field input, .field select, .solver textarea {
       border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 14px;
@@ -855,9 +870,14 @@
       </div>
       <input type="file" id="solverInput" accept="image/*" multiple>
       <div class="solver-thumbs" id="solverThumbs"></div>
+      <div class="mode-group" id="modeGroup">
+        <button class="mode-btn" data-mode="hint" onclick="Solver.setMode('hint')"><b>💡 Gợi ý nhanh</b><small>Chỉ gợi ý, chưa cho đáp án</small></button>
+        <button class="mode-btn" data-mode="solve" onclick="Solver.setMode('solve')"><b>✏️ Giải bài</b><small>Giải từng bước, có đáp số</small></button>
+        <button class="mode-btn" data-mode="deep" onclick="Solver.setMode('deep')"><b>🧠 Giải kỹ</b><small>Bài khó, kiểm tra lại kỹ</small></button>
+      </div>
       <textarea id="solverText" placeholder="Ghi thêm (không bắt buộc): ví dụ &quot;giải câu 2&quot;, hoặc gõ đề bài vào đây nếu không có ảnh"></textarea>
       <div class="solver-options">
-        <label><input type="checkbox" id="solverHint"> Chỉ gợi ý, chưa cho đáp án</label>
+        <span class="muted" id="modeModel" style="font-size:12px; color:var(--text-muted);"></span>
         <div style="display:flex; gap:8px;">
           <button class="btn-sm btn-ghost" onclick="Solver.clear()">Xoá</button>
           <button class="btn-sm btn-upload" id="solverBtn" onclick="Solver.solve()">✨ Giải bài</button>
@@ -911,15 +931,10 @@
           </div>
         </label>
         <div class="muted" id="aiKeyHelp" style="margin-top:6px; font-size:12px;"></div>
-        <label class="field">Mô hình
-          <select id="aiModelSelect" onchange="document.getElementById('aiModel').value = this.value">
-            <option value="claude-opus-5-5">Claude Opus 5.5 (giải hay nhất, khuyên dùng)</option>
-            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (nhanh hơn, rẻ hơn)</option>
-            <option value="claude-haiku-5-5">Claude Haiku 5.5 (rất nhanh, rẻ nhất)</option>
-          </select>
-          <input id="aiModel" list="aiModelList" placeholder="Bấm Kiểm tra kết nối để lấy danh sách" spellcheck="false">
-          <datalist id="aiModelList"></datalist>
-        </label>
+        <div class="field" style="margin-bottom:0;">Mô hình theo từng việc</div>
+        <div class="muted" style="font-size:12px; margin-top:4px;">Việc nhẹ dùng mô hình rẻ và nhanh, bài khó mới dùng mô hình mạnh nhất để đỡ tốn.</div>
+        <div id="tierFields"></div>
+        <datalist id="aiModelList"></datalist>
         <div class="key-status" id="aiStatus"></div>
         <div class="modal-actions">
           <button class="btn-sm btn-upload" onclick="AISettings.save()">💾 Lưu</button>
@@ -1698,30 +1713,49 @@
     const AI_PROVIDERS = {
       anthropic: {
         name: 'Claude',
-        defaultModel: 'claude-opus-5-5',
+        tiers: { hint: 'claude-haiku-5-5', solve: 'claude-sonnet-5-5', deep: 'claude-opus-5-5' },
         models: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'],
+        labels: {
+          'claude-haiku-5-5': 'Claude Haiku 5.5 (rất nhanh, rẻ nhất)',
+          'claude-sonnet-5-5': 'Claude Sonnet 5.5 (tầm trung)',
+          'claude-opus-5-5': 'Claude Opus 5.5 (mạnh nhất, đắt nhất)'
+        },
         help: 'Lấy key tại <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> (trả phí theo lượt dùng).'
       },
       gemini: {
         name: 'Gemini',
-        defaultModel: 'gemini-flash-latest',
-        models: ['gemini-flash-latest', 'gemini-pro-latest'],
+        tiers: { hint: 'gemini-flash-lite-latest', solve: 'gemini-flash-latest', deep: 'gemini-pro-latest' },
+        models: ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-pro-latest'],
         help: 'Lấy key tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a> (có gói miễn phí).'
       },
       openai: {
         name: 'ChatGPT',
-        defaultModel: '',
+        tiers: { hint: '', solve: '', deep: '' },
         models: [],
         help: 'Lấy key tại <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a>. Bấm Kiểm tra key để chọn mô hình.'
       }
     };
 
+    // Ba mức việc: gợi ý nhanh (rẻ), giải bài (tầm trung), giải kỹ (mạnh nhất)
+    const AI_TIERS = [
+      { id: 'hint', name: 'Gợi ý nhanh', note: 'hỏi nhanh, gợi ý' },
+      { id: 'solve', name: 'Giải bài', note: 'giải từng bước' },
+      { id: 'deep', name: 'Giải kỹ', note: 'bài khó, cần lập luận kỹ' }
+    ];
+
     const AISettings = {
-      get() { return Store.get('ai') || { provider: 'anthropic', keys: {}, models: {} }; },
-      current() {
+      get() { return Store.get('ai') || { provider: 'anthropic', keys: {}, tiers: {} }; },
+      tiersFor(c, provider) {
+        return { ...AI_PROVIDERS[provider].tiers, ...((c.tiers || {})[provider] || {}) };
+      },
+      // mode: 'hint' | 'solve' | 'deep'
+      current(mode = 'solve') {
         const c = this.get();
         const provider = c.provider || 'anthropic';
-        return { provider, key: (c.keys || {})[provider] || '', model: (c.models || {})[provider] || AI_PROVIDERS[provider].defaultModel };
+        return { provider, key: (c.keys || {})[provider] || '', model: this.tiersFor(c, provider)[mode] || '' };
+      },
+      modelLabel(provider, model) {
+        return (AI_PROVIDERS[provider].labels || {})[model]?.replace(/ \(.*\)$/, '') || model;
       },
       setProvider(p) {
         document.getElementById('aiProvider').value = p;
@@ -1740,18 +1774,33 @@
         const provider = document.getElementById('aiProvider').value;
         const info = AI_PROVIDERS[provider];
         document.getElementById('aiKey').value = (c.keys || {})[provider] || '';
-        const model = (c.models || {})[provider] || info.defaultModel;
-        document.getElementById('aiModel').value = model;
-        const sel = document.getElementById('aiModelSelect');
-        const useSelect = provider === 'anthropic' && [...sel.options].some(o => o.value === model);
-        sel.classList.toggle('hide', !useSelect);
-        if (useSelect) sel.value = model;
+        this.renderTiers(provider, this.tiersFor(c, provider));
         document.querySelectorAll('.prov-btn').forEach(b => b.classList.toggle('active', b.dataset.provider === provider));
         document.getElementById('aiKeyHelp').innerHTML = info.help;
         this.setModelList(info.models);
         this.status('');
       },
       onProviderChange() { this.fill(); },
+      renderTiers(provider, tiers) {
+        const info = AI_PROVIDERS[provider];
+        const box = document.getElementById('tierFields');
+        box.innerHTML = '';
+        AI_TIERS.forEach(t => {
+          const row = document.createElement('label');
+          row.className = 'tier-row';
+          const useSelect = !!info.labels && info.models.includes(tiers[t.id]);
+          const ctrl = useSelect
+            ? `<select data-tier="${t.id}">${info.models.map(m => `<option value="${m}" ${m === tiers[t.id] ? 'selected' : ''}>${info.labels[m]}</option>`).join('')}</select>`
+            : `<input data-tier="${t.id}" list="aiModelList" value="${tiers[t.id] || ''}" placeholder="Bấm Kiểm tra kết nối để chọn" spellcheck="false">`;
+          row.innerHTML = `<span><b>${t.name}</b><small>${t.note}</small></span>${ctrl}`;
+          box.appendChild(row);
+        });
+      },
+      readTiers() {
+        const out = {};
+        document.querySelectorAll('#tierFields [data-tier]').forEach(el => { out[el.dataset.tier] = el.value.trim(); });
+        return out;
+      },
       renderState() {
         const c = this.current();
         const el = document.getElementById('aiBadge');
@@ -1774,18 +1823,20 @@
         return {
           provider: document.getElementById('aiProvider').value,
           key: document.getElementById('aiKey').value.trim(),
-          model: document.getElementById('aiModel').value.trim()
+          tiers: this.readTiers()
         };
       },
       save() {
         const f = this.readForm();
         const c = this.get();
         c.provider = f.provider;
-        c.keys = c.keys || {}; c.models = c.models || {};
+        c.keys = c.keys || {}; c.tiers = c.tiers || {};
         c.keys[f.provider] = f.key;
-        c.models[f.provider] = f.model;
+        c.tiers[f.provider] = f.tiers;
+        delete c.models;
         Store.set('ai', c);
         this.renderState();
+        if (typeof Solver !== 'undefined') Solver.refreshMode();
         this.close();
         showToast(f.key ? `💾 Đã lưu key ${AI_PROVIDERS[f.provider].name}` : '💾 Đã lưu cài đặt');
       },
@@ -1806,12 +1857,15 @@
           const models = await AIClient.listModels(f.provider, f.key);
           if (models.length) {
             this.setModelList(models);
-            if (!f.model || !models.includes(f.model)) {
-              const pick = AI_PROVIDERS[f.provider].models.find(m => models.includes(m)) || models[0];
-              document.getElementById('aiModel').value = pick;
-              const sel = document.getElementById('aiModelSelect');
-              if ([...sel.options].some(o => o.value === pick)) sel.value = pick;
-            }
+            // Mức nào chưa có mô hình hợp lệ thì chọn sẵn một mô hình có trong tài khoản
+            const tiers = { ...f.tiers };
+            AI_TIERS.forEach(t => {
+              if (!tiers[t.id] || !models.includes(tiers[t.id])) {
+                const want = AI_PROVIDERS[f.provider].tiers[t.id];
+                tiers[t.id] = models.includes(want) ? want : (tiers[t.id] || models[0]);
+              }
+            });
+            this.renderTiers(f.provider, tiers);
           }
           this.status(`✅ Kết nối được (${models.length} mô hình). Nhớ bấm Lưu.`, 'ok');
         } catch (err) {
@@ -1869,7 +1923,7 @@
       }
 
       // images: [{mediaType, data(base64)}]; onText(fullTextSoFar)
-      async function solve({ provider, key, model }, system, prompt, images, onText) {
+      async function solve({ provider, key, model, effort }, system, prompt, images, onText) {
         if (provider === 'anthropic') {
           const client = await anthropic(key);
           const content = [
@@ -1877,6 +1931,7 @@
             { type: 'text', text: prompt }
           ];
           const params = { model, max_tokens: 16000, system, messages: [{ role: 'user', content }] };
+          if (effort) params.output_config = { effort };
           // Mô hình Claude mới có thể từ chối nhầm; bật chuyển sang mô hình dự phòng khi được hỗ trợ
           const withFallback = /^claude-(opus-5|sonnet-5-5|fable)/.test(model);
           const stream = withFallback
@@ -1968,20 +2023,19 @@
           const saved = Store.get('solve.' + id) || {};
           states[id] = {
             id, images: [], busy: false,
-            text: saved.text || '', hint: !!saved.hint,
+            text: saved.text || '', mode: saved.mode || (saved.hint ? 'hint' : 'solve'),
             answer: saved.answer || '', meta: saved.meta || '', error: ''
           };
         }
         return states[id];
       }
       function persist(st) {
-        Store.set('solve.' + st.id, { text: st.text, hint: st.hint, answer: st.answer, meta: st.meta });
+        Store.set('solve.' + st.id, { text: st.text, mode: st.mode, answer: st.answer, meta: st.meta });
       }
       // Lưu những gì đang gõ trên màn hình vào môn hiện tại
       function captureInputs() {
         if (!cur) return;
         cur.text = document.getElementById('solverText').value;
-        cur.hint = document.getElementById('solverHint').checked;
         persist(cur);
       }
 
@@ -2052,12 +2106,30 @@
         btn.textContent = st.busy ? '⏳ Đang giải...' : '✨ Giải bài';
       }
 
+      const MODE_NAMES = { hint: 'Gợi ý', solve: 'Giải', deep: 'Giải kỹ' };
+      // Mức suy nghĩ cho Claude: gợi ý thì nhanh, bài khó thì nghĩ kỹ
+      const MODE_EFFORT = { hint: 'low', solve: undefined, deep: 'high' };
+
+      function refreshMode() {
+        if (!cur) return;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === cur.mode));
+        const cfg = AISettings.current(cur.mode);
+        document.getElementById('modeModel').textContent = cfg.key && cfg.model
+          ? `Dùng ${AISettings.modelLabel(cfg.provider, cfg.model)}`
+          : '';
+      }
+      function setMode(mode) {
+        cur.mode = mode;
+        persist(cur);
+        refreshMode();
+      }
+
       // Gọi khi đổi môn: cất phần của môn cũ, hiện phần của môn mới
       function switchTo(id) {
         captureInputs();
         cur = stateFor(id);
         document.getElementById('solverText').value = cur.text;
-        document.getElementById('solverHint').checked = cur.hint;
+        refreshMode();
         renderThumbs();
         renderAnswer();
       }
@@ -2071,7 +2143,6 @@
       }
 
       function buildPrompts(st) {
-        const hint = st.hint;
         const extra = st.text.trim();
         const system = [
           `Bạn là gia sư môn ${subject.name} cho học sinh lớp 8 ở Việt Nam (chương trình GDPT 2018).`,
@@ -2080,9 +2151,11 @@
           'Dùng markdown đơn giản: tiêu đề ngắn, danh sách đánh số cho các bước, **in đậm** kết quả.',
           'Nếu ảnh mờ hoặc thiếu chữ, nói rõ phần nào không đọc được thay vì đoán.'
         ].join(' ');
-        const task = hint
-          ? 'Chỉ đưa ra gợi ý và hướng làm cho từng câu (kiến thức cần dùng, bước đầu tiên nên làm), KHÔNG đưa ra lời giải đầy đủ hay đáp số, để học sinh tự làm.'
-          : 'Chép lại ngắn gọn đề bài, rồi giải từng bước, giải thích vì sao làm như vậy, và ghi rõ đáp số cuối cùng của mỗi câu. Cuối cùng nêu 1–2 lỗi học sinh hay mắc ở dạng bài này.';
+        const task = {
+          hint: 'Chỉ đưa ra gợi ý ngắn và hướng làm cho từng câu (kiến thức cần dùng, bước đầu tiên nên làm), KHÔNG đưa ra lời giải đầy đủ hay đáp số, để học sinh tự làm.',
+          solve: 'Chép lại ngắn gọn đề bài, rồi giải từng bước, giải thích vì sao làm như vậy, và ghi rõ đáp số cuối cùng của mỗi câu. Cuối cùng nêu 1–2 lỗi học sinh hay mắc ở dạng bài này.',
+          deep: 'Đây là bài khó. Chép lại ngắn gọn đề bài, phân tích đề, rồi giải từng bước thật chặt chẽ, giải thích vì sao làm như vậy. Tự kiểm tra lại từng bước và đáp số trước khi kết luận (ví dụ thay ngược lại, xét điều kiện). Nếu có nhiều cách, trình bày cách dễ hiểu nhất và nêu ngắn cách còn lại. Ghi rõ đáp số cuối cùng của mỗi câu.'
+        }[st.mode] || '';
         const prompt = (st.images.length ? `Đây là ${st.images.length} ảnh đề bài môn ${subject.name}. ` : '') + task
           + (extra ? `\n\nYêu cầu / đề bài học sinh gõ thêm:\n${extra}` : '');
         return { system, prompt };
@@ -2092,9 +2165,9 @@
         captureInputs();
         const st = cur;
         if (st.busy) return;
-        const cfg = AISettings.current();
+        const cfg = { ...AISettings.current(st.mode), effort: MODE_EFFORT[st.mode] };
         if (!cfg.key) { showToast('⚙️ Hãy nhập key AI trước.'); AISettings.open(); return; }
-        if (!cfg.model) { showToast('⚙️ Hãy chọn mô hình AI.'); AISettings.open(); return; }
+        if (!cfg.model) { showToast('⚙️ Hãy chọn mô hình AI cho mức này.'); AISettings.open(); return; }
         if (!st.images.length && !st.text.trim()) {
           showToast('📷 Hãy thêm ảnh đề hoặc gõ đề bài.'); return;
         }
@@ -2108,7 +2181,7 @@
             if (st === cur) renderAnswer();
           });
           st.answer = text;
-          st.meta = `Giải bởi ${AI_PROVIDERS[cfg.provider].name} (${cfg.model}). AI có thể sai, hãy kiểm tra lại các bước.`;
+          st.meta = `${MODE_NAMES[st.mode]} bởi ${AISettings.modelLabel(cfg.provider, cfg.model)}. AI có thể sai, hãy kiểm tra lại các bước.`;
         } catch (err) {
           console.error(err);
           st.error = AIClient.explain(err);
@@ -2122,7 +2195,6 @@
 
       function init() {
         document.getElementById('solverText').addEventListener('input', captureInputs);
-        document.getElementById('solverHint').addEventListener('change', captureInputs);
         document.getElementById('solverInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
         const drop = document.getElementById('solverDrop');
         drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('dragover'); });
@@ -2134,7 +2206,7 @@
         });
       }
 
-      return { solve, clear, init, switchTo };
+      return { solve, clear, init, switchTo, setMode, refreshMode };
     })();
 
     /* Ảnh đại diện (giống app Marketing): cắt vuông, thu nhỏ 320px, lưu trên máy */
