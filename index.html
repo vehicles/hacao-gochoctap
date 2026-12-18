@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Góc Học Tập</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M10 40 C10 22 54 22 54 40 Z' fill='%23fff'/%3E%3Cpath d='M18 48 H46' stroke='%23fde68a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
     :root {
       --primary: #1d4ed8;
@@ -17,82 +22,158 @@
       --text-main: #1e293b;
       --text-muted: #64748b;
       --border: #e2e8f0;
+      --soft: #eff6ff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-      background: var(--bg-grad);
+      font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background-color: #f5f8fc;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(191, 219, 254, 0.55) 0, transparent 38%),
+        radial-gradient(circle at 92% 88%, rgba(204, 251, 241, 0.8) 0, transparent 40%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
       min-height: 100vh;
       color: var(--text-main);
-      padding: 20px 14px 50px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
     }
 
-    .container {
-      width: 100%;
-      max-width: 760px;
+    /* Layout giống app Marketing: menu trái (máy tính), thanh dưới (điện thoại) */
+    .font-display { font-family: 'Lora', 'Be Vietnam Pro', serif; }
+    .app { min-height: 100vh; }
+    .sidebar {
+      position: fixed; top: 0; bottom: 0; left: 0; width: 256px;
+      background: white; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; z-index: 30;
     }
-
-    /* Header */
-    .header {
-      text-align: center;
-      margin-bottom: 18px;
+    .brand { display: flex; align-items: center; gap: 12px; padding: 24px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); }
+    .logo { width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25); }
+    .brand-name { font-family: 'Lora', serif; font-weight: 700; font-size: 16px; color: var(--text-main); line-height: 1.2; }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .nav { flex: 1; padding: 16px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .nav-group-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(29, 78, 216, 0.7); font-weight: 700; padding: 0 14px; margin: 4px 0 6px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      background: transparent; border: none; color: var(--text-muted);
+      padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 500;
+      cursor: pointer; text-align: left; font-family: inherit; transition: background 0.15s, color 0.15s;
     }
+    .nav-item:hover { background: #f1f5f9; color: var(--text-main); }
+    .nav-item.active { background: linear-gradient(90deg, #dbeafe 0%, #ccfbf1 100%); color: var(--primary-dark); font-weight: 700; }
+    .nav-item.active svg { color: var(--primary); }
+    .nav-item svg, .m-nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .nav-bottom { border-top: 1px solid rgba(226, 232, 240, 0.7); margin-top: 12px; padding-top: 12px; }
+    .nav-item .ai-badge { margin-left: auto; }
+    .ai-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: var(--text-muted); }
+    .ai-badge.on { background: #ccfbf1; color: var(--secondary); }
 
-    .badge-gift {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: white;
-      color: var(--primary-dark);
-      font-weight: 700;
-      font-size: 13px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      box-shadow: 0 2px 10px rgba(30, 58, 138, 0.15);
-      margin-bottom: 10px;
+    .main { margin-left: 256px; min-height: 100vh; display: flex; flex-direction: column; }
+    .utility-bar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 32px; background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.7);
     }
-
-    .header h1 {
-      font-size: 28px;
-      font-weight: 800;
-      background: linear-gradient(90deg, #1e3a8a, #0891b2);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 4px;
+    .crumb { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+    .crumb strong { color: var(--text-main); }
+    .utility-right { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--text-muted); }
+    .utility-right .sep { width: 1px; height: 16px; background: var(--border); }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer; font-family: inherit;
+      font-size: 12px; font-weight: 700; color: var(--primary); background: var(--soft);
+      padding: 6px 12px; border-radius: 999px; transition: background 0.15s;
     }
+    .pill-btn:hover { background: #dbeafe; }
+    .pill-btn svg { width: 14px; height: 14px; }
+    .date-chip { display: inline-flex; align-items: center; gap: 6px; }
+    .date-chip svg { width: 14px; height: 14px; }
 
-    .header p {
-      color: var(--text-muted);
-      font-size: 14px;
+    .content { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: 24px 32px 40px; }
+    .topbar { margin-bottom: 18px; }
+    .topbar h1 { font-family: 'Lora', serif; font-size: 28px; font-weight: 700; color: var(--text-main); line-height: 1.25; display: flex; align-items: center; gap: 10px; }
+    .topbar p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+
+    .tabs {
+      display: flex; gap: 4px; background: white; padding: 5px; border-radius: 16px; border: 1px solid var(--border);
+      width: fit-content; margin-bottom: 18px;
     }
+    .tab {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 9px 18px; border-radius: 12px; font-size: 14px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .tab svg { width: 16px; height: 16px; }
+    .tab:hover { color: var(--text-main); }
+    .tab.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25); }
+    .panel { animation: fadeIn 0.25s ease-out; }
+    .panel[hidden] { display: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
+    .mobile-header, .mobile-nav { display: none; }
+
+    @media (max-width: 767px) {
+      .sidebar, .utility-bar { display: none; }
+      .main { margin-left: 0; padding-bottom: 76px; }
+      .mobile-header {
+        display: flex; align-items: center; justify-content: space-between;
+        position: sticky; top: 0; z-index: 30; padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+      }
+      .mobile-header .brand-mini { display: flex; align-items: center; gap: 10px; }
+      .mobile-header .logo { width: 36px; height: 36px; border-radius: 11px; }
+      .mobile-header .brand-name { font-size: 14px; }
+      .mobile-header .brand-sub { font-size: 10px; text-transform: none; letter-spacing: 0; }
+      .icon-btn { width: 34px; height: 34px; border-radius: 999px; border: none; background: var(--soft); color: var(--primary); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+      .icon-btn svg { width: 16px; height: 16px; }
+      .mobile-nav {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+        background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); border-top: 1px solid var(--border);
+        padding: 8px 6px; gap: 2px; overflow-x: auto;
+      }
+      .m-nav-item {
+        flex: 1; min-width: 60px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+        border: none; background: transparent; color: var(--text-muted); font-family: inherit; cursor: pointer; padding: 4px 2px;
+      }
+      .m-nav-item svg { width: 20px; height: 20px; }
+      .m-nav-item span { font-size: 10px; font-weight: 600; white-space: nowrap; }
+      .m-nav-item.active { color: var(--primary); }
+      .content { padding: 16px 14px 24px; }
+      .topbar h1 { font-size: 22px; }
+      .tabs { width: 100%; }
+      .tab { flex: 1; justify-content: center; }
+    }
 
     /* AI settings + solver */
-    .header { position: relative; }
-    .btn-settings {
-      position: absolute; top: 0; right: 0;
-      border: none; background: white; color: var(--primary-dark);
-      font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 12px;
-      cursor: pointer; box-shadow: 0 2px 10px rgba(30, 58, 138, 0.15);
-    }
-    .btn-settings:hover { color: var(--primary); }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      position: fixed; inset: 0; background: rgba(30, 41, 59, 0.3); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 24px; z-index: 60;
     }
     .modal-backdrop.show { display: flex; }
     .modal {
-      background: white; border-radius: 20px; padding: 22px; width: 100%; max-width: 460px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3); max-height: 92vh; overflow-y: auto;
+      background: white; border-radius: 24px; padding: 24px; width: 100%; max-width: 560px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2); max-height: 92vh; overflow-y: auto; animation: fadeIn 0.25s ease-out;
     }
-    .modal h2 { font-size: 18px; color: var(--primary-dark); margin-bottom: 4px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .modal h2 { font-family: 'Lora', serif; font-size: 18px; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+    .modal h2 svg { width: 20px; height: 20px; color: var(--primary); }
+    .modal-close { border: none; background: none; color: var(--text-muted); cursor: pointer; padding: 4px; }
+    .modal-section { border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .section-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; margin-bottom: 12px; }
+    .section-title svg { width: 16px; height: 16px; color: var(--primary); }
+    .prov-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .prov-btn { font-family: inherit; font-size: 12px; font-weight: 700; padding: 10px 6px; border-radius: 12px; border: 1px solid var(--border); background: white; color: var(--text-main); cursor: pointer; }
+    .prov-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+    @media (max-width: 639px) {
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal { border-radius: 24px 24px 0 0; padding: 20px; }
+    }
     .modal .muted { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
-    .field { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .modal .field select + input { display: none; }
+    .modal .field select.hide { display: none; }
+    .modal .field select.hide + input { display: block; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--text-main); }
     .field input, .field select, .solver textarea {
       border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 14px;
       font-family: inherit; color: var(--text-main); background: #f8fafc; width: 100%;
@@ -101,7 +182,7 @@
     .key-row { display: flex; gap: 6px; }
     .key-row input { flex: 1; }
     .key-row button { border: 1.5px solid var(--border); background: white; border-radius: 10px; padding: 0 10px; cursor: pointer; }
-    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; justify-content: flex-end; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .btn-ghost { background: #f1f5f9; color: var(--text-main); border: none; cursor: pointer; }
     .btn-danger { background: #fee2e2; color: #b91c1c; border: none; cursor: pointer; }
     .key-status { margin-top: 10px; font-size: 13px; font-weight: 600; min-height: 18px; }
@@ -140,54 +221,20 @@
 
     /* Card */
     .card {
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
+      background: white;
       border-radius: 24px;
       padding: 24px;
-      box-shadow: 0 12px 32px rgba(30, 58, 138, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 1px 2px rgba(29, 78, 216, 0.04), 0 8px 24px -12px rgba(29, 78, 216, 0.16);
+      border: 1px solid var(--border);
       margin-bottom: 18px;
     }
 
     /* Unit Filters */
-    /* Subject switcher */
-    .subject-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .subject-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 2px solid transparent;
-      background: white;
-      color: var(--primary-dark);
-      padding: 8px 16px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 10px rgba(30, 58, 138, 0.12);
-      transition: all 0.2s;
-    }
-
-    .subject-chip:hover { border-color: var(--primary-light); }
-
-    .subject-chip.active {
-      background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
-      color: white;
-      box-shadow: 0 6px 16px rgba(30, 58, 138, 0.3);
-    }
-
     .set-bar {
       display: flex;
       justify-content: center;
       gap: 0;
-      margin: -6px auto 16px;
+      margin: 0 0 16px;
       background: white;
       border-radius: 12px;
       padding: 4px;
@@ -488,40 +535,6 @@
     }
 
     /* Import Box */
-    .import-box {
-      border: 2px dashed #cbd5e1;
-      border-radius: 18px;
-      padding: 18px;
-      text-align: center;
-      background: #f8fafc;
-      transition: all 0.2s;
-    }
-
-    .import-box.dragover {
-      border-color: var(--primary);
-      background: #eff6ff;
-    }
-
-    .import-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: #1e293b;
-      margin-bottom: 6px;
-    }
-
-    .import-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-      line-height: 1.5;
-    }
-
-    .import-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-    }
 
     .btn-sm {
       padding: 8px 16px;
@@ -657,18 +670,78 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <button class="btn-settings" onclick="AISettings.open()" title="Cài đặt key AI">⚙️ Cài đặt AI</button>
-      <div class="badge-gift">🎁 Há Cảo 🥟</div>
-      <h1 id="appTitle">Luyện Nghe Từ Vựng Tiếng Anh</h1>
-      <p id="appSubtitle">Tự động đọc Anh – Việt • Hết danh sách tự lặp lại • Hỗ trợ nhập file mới</p>
-    </div>
+  <div class="app">
+    <!-- Menu môn học (máy tính) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs>
+        <rect width="64" height="64" rx="16" fill="url(#lg)"/>
+        <path d="M10 40 C10 22 54 22 54 40 Z" fill="#fff"/>
+        <path d="M10 40 H54" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <path d="M22 27 L25 38 M32 24 L32 38 M42 27 L39 38" stroke="#93c5fd" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M18 48 H46" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+        <div>
+          <div class="brand-name">Há Cảo 🥟</div>
+          <div class="brand-sub">Góc học tập • Lớp 8</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <div class="nav-group-label">Môn học</div>
+        <div id="subjectNav" style="display:flex; flex-direction:column; gap:4px;"></div>
+        <div class="nav-bottom">
+          <button class="nav-item" onclick="AISettings.open()">
+            <i data-lucide="settings-2"></i><span>Cài đặt</span>
+            <span class="ai-badge" id="aiBadge">Chưa có key</span>
+          </button>
+        </div>
+      </nav>
+    </aside>
 
-    <!-- Subject switcher -->
-    <div class="subject-bar" id="subjectBar"></div>
-    <!-- Set switcher (môn có nhiều bộ thẻ, vd Tiếng Anh: Lớp 8 / IELTS) -->
-    <div class="set-bar" id="setBar"></div>
+    <!-- Đầu trang (điện thoại) -->
+    <header class="mobile-header">
+      <div class="brand-mini">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs>
+        <rect width="64" height="64" rx="16" fill="url(#lg2)"/>
+        <path d="M10 40 C10 22 54 22 54 40 Z" fill="#fff"/>
+        <path d="M10 40 H54" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <path d="M22 27 L25 38 M32 24 L32 38 M42 27 L39 38" stroke="#93c5fd" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M18 48 H46" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+        <div>
+          <div class="brand-name">Há Cảo 🥟</div>
+          <div class="brand-sub">Góc học tập • Lớp 8</div>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="AISettings.open()" aria-label="Cài đặt"><i data-lucide="settings-2"></i></button>
+    </header>
+
+    <main class="main">
+      <div class="utility-bar">
+        <div class="crumb">Góc học tập / <strong id="crumbTitle">Tiếng Anh</strong></div>
+        <div class="utility-right">
+          <span class="date-chip"><i data-lucide="calendar"></i><span id="todayText"></span></span>
+          <span class="sep"></span>
+          <button class="pill-btn" onclick="AISettings.open()"><i data-lucide="settings-2"></i> Cài đặt</button>
+        </div>
+      </div>
+
+     <div class="content">
+      <header class="topbar">
+        <h1 id="appTitle">Tiếng Anh</h1>
+        <p id="appSubtitle"></p>
+      </header>
+
+      <div class="tabs">
+        <button class="tab active" id="tab-study" onclick="selectTab('study')"><i data-lucide="book-open-check"></i>Ôn tập</button>
+        <button class="tab" id="tab-solve" onclick="selectTab('solve')"><i data-lucide="sparkles"></i>Giải bài</button>
+      </div>
+
+      <section class="panel" id="panel-study">
+      <!-- Set switcher (môn có nhiều bộ thẻ, vd Tiếng Anh: Lớp 8 / IELTS) -->
+      <div class="set-bar" id="setBar"></div>
 
     <div class="card">
       <!-- Unit Filter Bar -->
@@ -745,12 +818,25 @@
     </div>
 
 
+    <!-- Collapsible Interactive List -->
+    <div class="card">
+      <details id="listDetails">
+        <summary class="list-summary">
+          <span>📋 Xem danh sách đang học (<span id="listCount">0</span> <span id="itemNoun">từ</span>)</span>
+          <span class="summary-hint">Bấm để mở / ẩn</span>
+        </summary>
+        <div class="vocab-list" id="vocabList" style="margin-top: 12px;"></div>
+      </details>
+    </div>
+      </section>
+
+      <section class="panel" id="panel-solve" hidden>
     <!-- AI Solver Card -->
     <div class="card solver">
       <div class="solver-title" id="solverTitle">🤖 Giải bài bằng AI</div>
       <div class="muted" style="color:var(--text-muted); font-size:13px;">
         Chụp hoặc tải ảnh đề bài (có thể nhiều ảnh), AI sẽ giải từng bước và giải thích. Cần nhập key AI ở
-        <a href="#" onclick="AISettings.open(); return false;">⚙️ Cài đặt AI</a>.
+        <a href="#" onclick="AISettings.open(); return false;">Cài đặt</a>.
       </div>
       <div class="solver-drop" id="solverDrop" onclick="document.getElementById('solverInput').click()">
         📷 Bấm để chụp / chọn ảnh đề, kéo thả ảnh vào đây, hoặc dán ảnh (Ctrl+V)
@@ -769,36 +855,12 @@
       <div class="solver-meta" id="solverMeta"></div>
     </div>
 
-    <!-- File Import Card -->
-    <div class="card">
-      <div class="import-box" id="dropZone">
-        <div class="import-title" id="importTitle">📂 Nhập File Từ Vựng Mới</div>
-        <div class="import-desc">
-          Kéo thả file vào đây hoặc bấm nút tải lên.<br>
-          Nhận file: <strong>Word (.docx), Excel (.xlsx, .xls), PDF, .csv, .txt, .ods, .json</strong>.<br>
-          <span id="importHint">Mỗi dòng một từ: <code>word (n): nghĩa</code>, <code>word, n, nghĩa</code> hoặc bảng 2–3 cột (Từ | Loại từ | Nghĩa).
-          Có thể kèm dòng tiêu đề <code>UNIT ...</code>.</span><br>
-          File nhập được lưu riêng cho từng môn, mở lại web vẫn còn.
-        </div>
-        <div class="import-actions">
-          <input type="file" id="fileInput" accept=".txt,.csv,.tsv,.md,.json,.xlsx,.xls,.xlsm,.ods,.docx,.pdf">
-          <button class="btn-sm btn-upload" onclick="document.getElementById('fileInput').click()">📤 Chọn file tải lên</button>
-          <button class="btn-sm btn-template" onclick="downloadTemplate()">📥 Tải file mẫu (.txt)</button>
-          <button class="btn-sm btn-reset" id="btnReset" onclick="resetDefault()">↺ Về Unit 1–5 mặc định</button>
-        </div>
-      </div>
-    </div>
+      </section>
+     </div>
+    </main>
 
-    <!-- Collapsible Interactive List -->
-    <div class="card">
-      <details id="listDetails">
-        <summary class="list-summary">
-          <span>📋 Xem danh sách đang học (<span id="listCount">0</span> <span id="itemNoun">từ</span>)</span>
-          <span class="summary-hint">Bấm để mở / ẩn</span>
-        </summary>
-        <div class="vocab-list" id="vocabList" style="margin-top: 12px;"></div>
-      </details>
-    </div>
+    <!-- Thanh môn học (điện thoại) -->
+    <nav class="mobile-nav" id="mobileNav"></nav>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -806,35 +868,44 @@
   <!-- AI settings modal -->
   <div class="modal-backdrop" id="aiModal" onclick="if (event.target === this) AISettings.close()">
     <div class="modal">
-      <h2>⚙️ Cài đặt AI</h2>
-      <div class="muted">Key chỉ lưu trên trình duyệt của máy này và chỉ gửi tới nhà cung cấp AI anh chọn. Dùng máy chung thì nên bấm "Xoá key" khi xong.</div>
-      <label class="field">Nhà cung cấp
-        <select id="aiProvider" onchange="AISettings.onProviderChange()">
-          <option value="anthropic">Claude (Anthropic)</option>
-          <option value="gemini">Gemini (Google)</option>
-          <option value="openai">ChatGPT (OpenAI)</option>
-        </select>
-      </label>
-      <label class="field">API key
-        <div class="key-row">
-          <input type="password" id="aiKey" placeholder="Dán key vào đây" autocomplete="off" spellcheck="false">
-          <button type="button" onclick="AISettings.toggleKey()" title="Hiện / ẩn key">👁</button>
-        </div>
-      </label>
-      <div class="muted" id="aiKeyHelp" style="margin-top:6px;"></div>
-      <label class="field">Mô hình
-        <input id="aiModel" list="aiModelList" placeholder="Bấm Kiểm tra key để lấy danh sách" spellcheck="false">
-        <datalist id="aiModelList"></datalist>
-      </label>
-      <div class="key-status" id="aiStatus"></div>
-      <div class="modal-actions">
-        <button class="btn-sm btn-danger" onclick="AISettings.removeKey()">Xoá key</button>
-        <button class="btn-sm btn-ghost" onclick="AISettings.test()">🔍 Kiểm tra key</button>
-        <button class="btn-sm btn-upload" onclick="AISettings.save()">💾 Lưu</button>
+      <div class="modal-head">
+        <h2><i data-lucide="settings-2"></i>Cài đặt</h2>
+        <button class="modal-close" onclick="AISettings.close()" aria-label="Đóng"><i data-lucide="x"></i></button>
       </div>
+      <section class="modal-section">
+        <div class="section-title"><i data-lucide="sparkles"></i>Trợ lý AI giải bài</div>
+        <div class="prov-group" id="provGroup">
+          <button class="prov-btn" data-provider="anthropic" onclick="AISettings.setProvider('anthropic')">Claude</button>
+          <button class="prov-btn" data-provider="gemini" onclick="AISettings.setProvider('gemini')">Gemini</button>
+          <button class="prov-btn" data-provider="openai" onclick="AISettings.setProvider('openai')">ChatGPT</button>
+        </div>
+        <input type="hidden" id="aiProvider" value="anthropic">
+        <label class="field">API key
+          <div class="key-row">
+            <input type="password" id="aiKey" placeholder="Dán API key" autocomplete="off" spellcheck="false">
+            <button type="button" onclick="AISettings.toggleKey()" title="Hiện / ẩn key"><i data-lucide="eye" style="width:16px;height:16px"></i></button>
+          </div>
+        </label>
+        <div class="muted" id="aiKeyHelp" style="margin-top:6px; font-size:12px;"></div>
+        <label class="field">Mô hình
+          <select id="aiModelSelect" onchange="document.getElementById('aiModel').value = this.value">
+            <option value="claude-opus-5-5">Claude Opus 5.5 (giải hay nhất, khuyên dùng)</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (nhanh hơn, rẻ hơn)</option>
+            <option value="claude-haiku-5-5">Claude Haiku 5.5 (rất nhanh, rẻ nhất)</option>
+          </select>
+          <input id="aiModel" list="aiModelList" placeholder="Bấm Kiểm tra kết nối để lấy danh sách" spellcheck="false">
+          <datalist id="aiModelList"></datalist>
+        </label>
+        <div class="key-status" id="aiStatus"></div>
+        <div class="modal-actions">
+          <button class="btn-sm btn-upload" onclick="AISettings.save()">💾 Lưu</button>
+          <button class="btn-sm btn-ghost" onclick="AISettings.test()">🔌 Kiểm tra kết nối</button>
+          <button class="btn-sm btn-danger" onclick="AISettings.removeKey()">Xoá key</button>
+        </div>
+        <p class="muted" style="margin-top:12px; font-size:12px;">Ảnh đề và câu hỏi được gửi tới AI đã chọn. Key chỉ lưu trên máy này, không gửi đi đâu khác, nên mỗi máy cần dán key một lần. Không chia sẻ key cho người khác.</p>
+      </section>
     </div>
   </div>
-
 
   <script>
     const defaultVocab = [
@@ -1131,26 +1202,23 @@
        và có thể thêm s / ms là cách đọc mặt trước / mặt sau khi chữ
        hiển thị có ký hiệu khó đọc (công thức, số mũ...).
        Một môn có thể có nhiều bộ thẻ: thêm mảng sets [{id, name, deck,
-       resetLabel, subtitle}]; bộ đầu tiên là bộ mặc định của môn.
+       subtitle}]; bộ đầu tiên là bộ mặc định của môn.
        ================================================================ */
+    // Biểu tượng (Lucide) cho từng môn trên menu
+    const SUBJECT_ICONS = { english: 'languages', math: 'calculator', science: 'flask-conical', history: 'landmark', literature: 'book-open' };
+
     const SUBJECTS = [
       {
         id: 'english', name: 'Tiếng Anh', icon: '🇬🇧',
         title: 'Luyện Nghe Từ Vựng Tiếng Anh',
-        subtitle: 'Tự động đọc Anh – Việt • Hết danh sách tự lặp lại • Hỗ trợ nhập file mới',
+        subtitle: 'Tự động đọc Anh – Việt • Hết danh sách tự lặp lại',
         frontLang: 'en-US', backLang: 'vi-VN',
         repeatLabel: 'Đọc EN', noun: 'từ',
-        importHint: 'Mỗi dòng một từ: <code>word (n): nghĩa</code>, <code>word, n, nghĩa</code> hoặc bảng 2–3 cột (Từ | Loại từ | Nghĩa). Có thể kèm dòng tiêu đề <code>UNIT ...</code> và phiên âm: <code>word /ˈwɜːd/ (n): nghĩa</code>.',
-        resetLabel: 'Về Unit 1–5 mặc định',
         deck: defaultVocab,
         sets: [
-          {id: 'gs8', name: 'Lớp 8 Global Success', deck: defaultVocab, resetLabel: 'Về Unit 1–5 mặc định'},
-          {id: 'ielts', name: 'IELTS', deck: ieltsVocab, resetLabel: 'Về bộ IELTS mặc định',
-           subtitle: 'Từ vựng IELTS theo chủ đề • Tự động đọc Anh – Việt • Hỗ trợ nhập file mới'}
-        ],
-        template: [
-          'UNIT 1: FAMILY', 'family /ˈfæm.əl.i/ (n): gia đình', 'happy (adj): vui vẻ, hạnh phúc', 'support (v): ủng hộ, hỗ trợ', '',
-          'UNIT 2: SCHOOL', 'classroom (n): phòng học', 'homework (n): bài tập về nhà'
+          {id: 'gs8', name: 'Lớp 8 Global Success', deck: defaultVocab},
+          {id: 'ielts', name: 'IELTS', deck: ieltsVocab,
+           subtitle: 'Từ vựng IELTS theo chủ đề • Tự động đọc Anh – Việt'}
         ]
       },
       {
@@ -1159,8 +1227,6 @@
         subtitle: 'Đọc tên công thức rồi đọc công thức • Bật "Ẩn đáp án" để tự kiểm tra',
         frontLang: 'vi-VN', backLang: 'vi-VN',
         repeatLabel: 'Đọc câu hỏi', noun: 'thẻ',
-        importHint: 'Mỗi dòng một thẻ: <code>câu hỏi: đáp án</code> hoặc bảng 2–3 cột (Câu hỏi | Nhãn | Đáp án). Có thể kèm dòng tiêu đề <code>CHƯƠNG 1: ...</code> hoặc <code>BÀI 1: ...</code>.',
-        resetLabel: 'Về bộ thẻ mẫu',
         deck: [
           {u: 'CHỦ ĐỀ 1: HẰNG ĐẲNG THỨC ĐÁNG NHỚ', w: 'Bình phương của một tổng', m: '(a + b)² = a² + 2ab + b²', ms: 'a cộng b, tất cả bình phương, bằng a bình phương cộng 2 a b cộng b bình phương'},
           {u: 'CHỦ ĐỀ 1: HẰNG ĐẲNG THỨC ĐÁNG NHỚ', w: 'Bình phương của một hiệu', m: '(a − b)² = a² − 2ab + b²', ms: 'a trừ b, tất cả bình phương, bằng a bình phương trừ 2 a b cộng b bình phương'},
@@ -1172,10 +1238,6 @@
           {u: 'CHỦ ĐỀ 2: HÌNH HỌC', w: 'Định lí Pythagore', p: 'tam giác vuông', m: 'Tam giác ABC vuông tại A thì BC² = AB² + AC²', ms: 'Tam giác A B C vuông tại A thì B C bình phương bằng A B bình phương cộng A C bình phương'},
           {u: 'CHỦ ĐỀ 2: HÌNH HỌC', w: 'Tổng các góc của một tứ giác', m: 'Bằng 360°', ms: 'Bằng 360 độ'},
           {u: 'CHỦ ĐỀ 2: HÌNH HỌC', w: 'Diện tích hình thang', m: 'S = (a + b) · h : 2 (a, b là hai đáy, h là chiều cao)', ms: 'Đáy lớn cộng đáy nhỏ, nhân chiều cao, rồi chia 2'}
-        ],
-        template: [
-          'CHỦ ĐỀ 1: HẰNG ĐẲNG THỨC ĐÁNG NHỚ', 'Bình phương của một tổng: (a + b)² = a² + 2ab + b²', '',
-          'CHỦ ĐỀ 2: HÌNH HỌC', 'Tổng các góc của một tứ giác: bằng 360°'
         ]
       },
       {
@@ -1184,8 +1246,6 @@
         subtitle: 'Thuật ngữ và công thức Lí, Hoá, Sinh • Bật "Ẩn đáp án" để tự kiểm tra',
         frontLang: 'vi-VN', backLang: 'vi-VN',
         repeatLabel: 'Đọc câu hỏi', noun: 'thẻ',
-        importHint: 'Mỗi dòng một thẻ: <code>thuật ngữ: giải thích</code> hoặc bảng 2–3 cột (Thuật ngữ | Nhãn | Giải thích). Có thể kèm dòng tiêu đề <code>CHỦ ĐỀ 1: ...</code> hoặc <code>BÀI 1: ...</code>.',
-        resetLabel: 'Về bộ thẻ mẫu',
         deck: [
           {u: 'CHỦ ĐỀ 1: HOÁ HỌC', w: 'Số mol theo khối lượng', p: 'công thức', m: 'n = m / M (m: khối lượng, gam; M: khối lượng mol, g/mol)', ms: 'n bằng m chia M. m là khối lượng tính bằng gam, M là khối lượng mol'},
           {u: 'CHỦ ĐỀ 1: HOÁ HỌC', w: 'Số mol chất khí ở điều kiện chuẩn', p: 'công thức', m: 'n = V / 24,79 (V: thể tích khí, lít; ở 25 °C và 1 bar)', ms: 'n bằng V chia 24 phẩy 79. V là thể tích khí tính bằng lít, ở 25 độ C và 1 ba'},
@@ -1197,10 +1257,6 @@
           {u: 'CHỦ ĐỀ 2: VẬT LÍ', w: 'Áp suất chất lỏng', p: 'công thức', m: 'p = d · h (d: trọng lượng riêng chất lỏng, h: độ sâu)', ms: 'p bằng d nhân h. d là trọng lượng riêng của chất lỏng, h là độ sâu'},
           {u: 'CHỦ ĐỀ 2: VẬT LÍ', w: 'Lực đẩy Archimedes', p: 'công thức', m: 'FA = d · V (V: thể tích phần chất lỏng bị vật chiếm chỗ)', ms: 'F A bằng d nhân V. V là thể tích phần chất lỏng bị vật chiếm chỗ'},
           {u: 'CHỦ ĐỀ 2: VẬT LÍ', w: 'Moment lực', p: 'công thức', m: 'M = F · d (d: khoảng cách từ trục quay đến giá của lực)', ms: 'M bằng F nhân d. d là khoảng cách từ trục quay đến giá của lực'}
-        ],
-        template: [
-          'CHỦ ĐỀ 1: HOÁ HỌC', 'Nồng độ mol: CM = n / V', '',
-          'CHỦ ĐỀ 2: VẬT LÍ', 'Khối lượng riêng: D = m / V'
         ]
       },
       {
@@ -1209,8 +1265,6 @@
         subtitle: 'Đọc sự kiện rồi đọc mốc thời gian • Bật "Ẩn đáp án" để tự kiểm tra',
         frontLang: 'vi-VN', backLang: 'vi-VN',
         repeatLabel: 'Đọc câu hỏi', noun: 'thẻ',
-        importHint: 'Mỗi dòng một thẻ: <code>sự kiện: thời gian, ý nghĩa</code> hoặc bảng 2–3 cột (Sự kiện | Nhãn | Đáp án). Có thể kèm dòng tiêu đề <code>BÀI 1: ...</code> hoặc <code>CHƯƠNG 1: ...</code>.',
-        resetLabel: 'Về bộ thẻ mẫu',
         deck: [
           {u: 'CHỦ ĐỀ 1: LỊCH SỬ THẾ GIỚI', w: 'Tuyên ngôn Độc lập của Mỹ được thông qua', p: 'mốc thời gian', m: 'Ngày 4/7/1776, trong Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mỹ (1775–1783)', ms: 'Ngày 4 tháng 7 năm 1776, trong Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mỹ, từ năm 1775 đến năm 1783'},
           {u: 'CHỦ ĐỀ 1: LỊCH SỬ THẾ GIỚI', w: 'Nhân dân Pa-ri tấn công pháo đài – nhà tù Ba-xti', p: 'mốc thời gian', m: 'Ngày 14/7/1789, mở đầu Cách mạng tư sản Pháp', ms: 'Ngày 14 tháng 7 năm 1789, mở đầu Cách mạng tư sản Pháp'},
@@ -1223,10 +1277,6 @@
           {u: 'CHỦ ĐỀ 2: LỊCH SỬ VIỆT NAM', w: 'Chiến thắng Ngọc Hồi – Đống Đa', p: 'mốc thời gian', m: 'Tết Kỷ Dậu 1789, quân Tây Sơn đại phá quân Thanh', ms: 'Tết Kỷ Dậu năm 1789, quân Tây Sơn đại phá quân Thanh'},
           {u: 'CHỦ ĐỀ 2: LỊCH SỬ VIỆT NAM', w: 'Nguyễn Ánh lên ngôi Hoàng đế, lập ra nhà Nguyễn', p: 'mốc thời gian', m: 'Năm 1802, lấy niên hiệu Gia Long', ms: 'Năm 1802, lấy niên hiệu Gia Long'},
           {u: 'CHỦ ĐỀ 2: LỊCH SỬ VIỆT NAM', w: 'Liên quân Pháp – Tây Ban Nha nổ súng tấn công Đà Nẵng', p: 'mốc thời gian', m: 'Ngày 1/9/1858, mở đầu cuộc xâm lược Việt Nam', ms: 'Ngày 1 tháng 9 năm 1858, mở đầu cuộc xâm lược Việt Nam'}
-        ],
-        template: [
-          'BÀI 1: CÁC CUỘC CÁCH MẠNG TƯ SẢN', 'Tấn công nhà tù Ba-xti: ngày 14/7/1789', '',
-          'BÀI 2: VIỆT NAM THẾ KỈ XVIII', 'Chiến thắng Ngọc Hồi – Đống Đa: Tết Kỷ Dậu 1789'
         ]
       },
       {
@@ -1235,8 +1285,6 @@
         subtitle: 'Khái niệm tiếng Việt và thể loại • Bật "Ẩn đáp án" để tự kiểm tra',
         frontLang: 'vi-VN', backLang: 'vi-VN',
         repeatLabel: 'Đọc câu hỏi', noun: 'thẻ',
-        importHint: 'Mỗi dòng một thẻ: <code>khái niệm: giải thích</code> hoặc bảng 2–3 cột (Khái niệm | Nhãn | Giải thích). Có thể kèm dòng tiêu đề <code>BÀI 1: ...</code> hoặc <code>CHỦ ĐỀ 1: ...</code>.',
-        resetLabel: 'Về bộ thẻ mẫu',
         deck: [
           {u: 'CHỦ ĐỀ 1: TIẾNG VIỆT', w: 'Từ tượng hình', p: 'khái niệm', m: 'Từ gợi tả hình ảnh, dáng vẻ, trạng thái của sự vật. Ví dụ: lom khom, lênh khênh, móm mém.'},
           {u: 'CHỦ ĐỀ 1: TIẾNG VIỆT', w: 'Từ tượng thanh', p: 'khái niệm', m: 'Từ mô phỏng âm thanh của tự nhiên, của con người. Ví dụ: róc rách, ào ào, ríu rít.'},
@@ -1251,10 +1299,6 @@
           {u: 'CHỦ ĐỀ 2: THỂ LOẠI VĂN HỌC', w: 'Thơ tứ tuyệt Đường luật', p: 'thể loại', m: 'Mỗi bài 4 câu, mỗi câu 5 chữ (ngũ ngôn tứ tuyệt) hoặc 7 chữ (thất ngôn tứ tuyệt).'},
           {u: 'CHỦ ĐỀ 2: THỂ LOẠI VĂN HỌC', w: 'Truyện cười', p: 'thể loại', m: 'Truyện ngắn, dùng tiếng cười để mua vui hoặc phê phán những thói hư tật xấu trong xã hội.'},
           {u: 'CHỦ ĐỀ 2: THỂ LOẠI VĂN HỌC', w: 'Hài kịch', p: 'thể loại', m: 'Thể loại kịch dùng tiếng cười để chế giễu cái xấu, cái lố bịch; kết thúc thường có hậu.'}
-        ],
-        template: [
-          'BÀI 1: TIẾNG VIỆT', 'Từ tượng thanh: từ mô phỏng âm thanh. Ví dụ: róc rách', '',
-          'BÀI 2: THỂ LOẠI', 'Truyện cười: dùng tiếng cười để mua vui hoặc phê phán'
         ]
       }
     ];
@@ -1272,18 +1316,18 @@
       if (!subject.sets) return null;
       return subject.sets.find(x => x.id === Store.get('set.' + subject.id)) || subject.sets[0];
     }
-    // Bộ đầu tiên giữ khoá lưu cũ 'deck.<môn>' để không mất file đã nhập trước đây
-    function deckKey() {
-      const set = currentSet();
-      return 'deck.' + subject.id + (set && set !== subject.sets[0] ? '.' + set.id : '');
-    }
     function defaultDeck() {
       const set = currentSet();
       return set ? set.deck : subject.deck;
     }
     function loadDeck() {
-      return Store.get(deckKey()) || [...defaultDeck()];
+      return [...defaultDeck()];
     }
+
+    // Đã bỏ chức năng nhập file: dọn các bộ thẻ nhập từ file cũ còn lưu trên máy
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith('hacao.deck.')).forEach(k => localStorage.removeItem(k));
+    } catch {}
 
     let masterVocab = loadDeck();
     let playlist = [...masterVocab];
@@ -1307,16 +1351,42 @@
       }
     }
 
-    function buildSubjectBar() {
-      const bar = document.getElementById('subjectBar');
-      bar.innerHTML = '';
+    function refreshIcons() {
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function buildNav() {
+      const nav = document.getElementById('subjectNav');
+      const mnav = document.getElementById('mobileNav');
+      nav.innerHTML = '';
+      mnav.innerHTML = '';
       SUBJECTS.forEach(sub => {
+        const icon = SUBJECT_ICONS[sub.id] || 'book';
         const btn = document.createElement('button');
-        btn.className = 'subject-chip' + (sub === subject ? ' active' : '');
-        btn.innerHTML = `<span>${sub.icon}</span><span>${sub.name}</span>`;
+        btn.className = 'nav-item' + (sub === subject ? ' active' : '');
+        btn.innerHTML = `<i data-lucide="${icon}"></i><span>${sub.name}</span>`;
         btn.onclick = () => selectSubject(sub.id);
-        bar.appendChild(btn);
+        nav.appendChild(btn);
+        const m = document.createElement('button');
+        m.className = 'm-nav-item' + (sub === subject ? ' active' : '');
+        m.innerHTML = `<i data-lucide="${icon}"></i><span>${sub.name}</span>`;
+        m.onclick = () => selectSubject(sub.id);
+        mnav.appendChild(m);
       });
+      refreshIcons();
+    }
+
+    let currentTab = Store.get('tab') === 'solve' ? 'solve' : 'study';
+    function selectTab(tab) {
+      currentTab = tab;
+      Store.set('tab', tab);
+      ['study', 'solve'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+        document.getElementById('panel-' + t).hidden = t !== tab;
+      });
+      // Sang tab Giải bài thì dừng đọc thẻ cho yên tĩnh
+      if (tab === 'solve' && isPlaying) togglePlay();
+      window.scrollTo({ top: 0 });
     }
 
     function buildSetBar() {
@@ -1345,23 +1415,23 @@
     function applySubjectUI() {
       const set = currentSet();
       document.getElementById('appTitle').innerText = subject.title;
+      document.getElementById('crumbTitle').innerText = subject.name;
       document.getElementById('appSubtitle').innerText = (set && set.subtitle) || subject.subtitle;
       document.title = `${subject.name} • Góc Học Tập`;
       document.getElementById('repeatLabel').innerText = subject.repeatLabel;
       document.getElementById('itemNoun').innerText = subject.noun;
-      document.getElementById('importTitle').innerText = `📂 Nhập File ${subject.name} Mới`;
-      document.getElementById('importHint').innerHTML = subject.importHint;
-      document.getElementById('btnReset').innerText = '↺ ' + ((set && set.resetLabel) || subject.resetLabel);
       document.getElementById('hideMeaningLabel').innerText = subject.id === 'english' ? 'Ẩn nghĩa (Tự kiểm tra)' : 'Ẩn đáp án (Tự kiểm tra)';
       document.getElementById('solverTitle').innerText = `🤖 Giải bài ${subject.name} bằng AI`;
       document.getElementById('ipaSetting').style.display = subject.id === 'english' ? '' : 'none';
-      buildSubjectBar();
+      buildNav();
       buildSetBar();
+      AISettings.renderState();
     }
 
     function selectSubject(id) {
       const next = SUBJECTS.find(x => x.id === id);
       if (!next || next === subject) return;
+      window.scrollTo({ top: 0 });
       subject = next;
       Store.set('subject', id);
       masterVocab = loadDeck();
@@ -1595,288 +1665,6 @@
       playCurrent();
     }
 
-    // Tách một dòng CSV/TSV, hỗ trợ ô trong ngoặc kép "a, b"
-    function splitDelimited(line, delim) {
-      const out = [];
-      let cur = '', inQ = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (inQ) {
-          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
-          else if (ch === '"') inQ = false;
-          else cur += ch;
-        } else if (ch === '"' && !cur.trim()) { inQ = true; cur = ''; }
-        else if (ch === delim) { out.push(cur.trim()); cur = ''; }
-        else cur += ch;
-      }
-      out.push(cur.trim());
-      return out;
-    }
-
-    // Parse văn bản đã trích từ file (mọi định dạng đều quy về dạng dòng)
-    function parseVocabText(text) {
-      const lines = text.split(/\r?\n/);
-      let currentHeader = "DANH SÁCH MỚI";
-      const result = [];
-
-      for (let raw of lines) {
-        // Bỏ số thứ tự / gạch đầu dòng: "1. ", "2) ", "- ", "• "
-        let line = raw.trim().replace(/^(\d+[.)]|[-•*–])\s+/, '');
-        if (!line) continue;
-
-        // Phiên âm tuỳ chọn dạng /ˈwɜːd/ (có thể nằm trong một ô riêng của bảng)
-        let ipa = '';
-        const ipaMatch = line.match(/\/([^\/\t]*[ˈˌəɪʊæɒʌɔɑɜθðʃʒŋː][^\/\t]*)\//);
-        if (ipaMatch) {
-          ipa = ipaMatch[1].trim();
-          line = line.replace(ipaMatch[0], ' ').replace(/\t\s*\t/, '\t').replace(/ {2,}/g, ' ').trim();
-        }
-        const add = (item) => result.push(ipa ? { ...item, i: ipa } : item);
-
-        // Detect Unit heading
-        if (/^(UNIT|LESSON|BÀI|CHỦ ĐỀ|CHƯƠNG|CHAPTER|PHẦN)\s+\d+/i.test(line) && !line.includes(': ') && !line.includes('\t')) {
-          currentHeader = line;
-          continue;
-        }
-        if (/^(UNIT|LESSON|BÀI|CHỦ ĐỀ|CHƯƠNG|CHAPTER|PHẦN)\s+\d+\s*[.:-]/i.test(line) && !/\([a-z\/]+\)/i.test(line) && !line.includes('\t')) {
-          currentHeader = line;
-          continue;
-        }
-
-        // Format 1: word (pos): meaning
-        let m1 = line.match(/^([^:(]+?)\s*\(([^)]+)\)\s*[:\-]\s*(.+)$/);
-        if (m1) {
-          add({ u: currentHeader, w: m1[1].trim(), p: m1[2].trim(), m: m1[3].trim() });
-          continue;
-        }
-
-        // Format 2: bảng / CSV: word, pos, meaning hoặc word, meaning
-        // (phân tách bằng Tab, dấu ; hoặc dấu ,)
-        const delim = line.includes('\t') ? '\t' : (line.includes(';') && !line.includes(',') ? ';' : ',');
-        if (line.includes(delim)) {
-          const parts = splitDelimited(line, delim);
-          while (parts.length && !parts[parts.length - 1]) parts.pop();
-          if (parts.length === 1 && /^(UNIT|LESSON|BÀI|CHỦ ĐỀ|CHƯƠNG|CHAPTER|PHẦN)\s+\d+/i.test(parts[0])) {
-            currentHeader = parts[0];
-            continue;
-          }
-          // Bỏ cột số thứ tự và dòng tiêu đề bảng
-          if (/^(stt|tt|no\.?|#)$/i.test(parts[0])) continue;
-          if (parts.length >= 3 && /^\d+$/.test(parts[0])) parts.shift();
-          if (/^(word|từ|từ vựng|vocabulary)$/i.test(parts[0])) continue;
-          // Ô đầu có dạng "word (n)" thì tách loại từ ra
-          const wp = parts[0].match(/^(.+?)\s*\(([a-z\/.]+)\)$/i);
-          if (wp && parts.length === 2) parts.splice(0, 1, wp[1], wp[2]);
-          if (parts.length >= 3 && !/^(word|từ|từ vựng)$/i.test(parts[0])) {
-            add({ u: currentHeader, w: parts[0], p: parts[1], m: delim === ',' ? parts.slice(2).join(', ') : parts[2] });
-            continue;
-          } else if (parts.length === 2 && !/^(word|từ|từ vựng)$/i.test(parts[0])) {
-            add({ u: currentHeader, w: parts[0], p: '', m: parts[1] });
-            continue;
-          }
-          if (delim !== ',') continue;
-        }
-
-        // Format 3: word: meaning  OR  word - meaning
-        // Ưu tiên dấu ":"; gạch ngang chỉ dùng làm dấu tách khi có khoảng trắng
-        // hai bên, để giữ nguyên tên phiên âm như "Pa-ri", "Ba-xti".
-        let m3 = line.match(/^([^:]+?)\s*:\s*(.+)$/) || line.match(/^(.+?)\s+[-–]\s+(.+)$/);
-        if (m3) {
-          add({ u: currentHeader, w: m3[1].trim(), p: '', m: m3[2].trim() });
-        }
-      }
-      return result;
-    }
-
-    /* ================================================================
-       FileImport: đọc nhiều định dạng file và trả về văn bản theo dòng.
-       Bảng (Excel, bảng trong Word, CSV) được chuyển thành các dòng
-       có ô ngăn cách bằng Tab. Khối này độc lập với môn học, có thể
-       chép sang ứng dụng khác để dùng lại.
-       ================================================================ */
-    const FileImport = (() => {
-      const CDN = {
-        xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
-        mammoth: 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js',
-        pdf: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
-        pdfWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
-      };
-      const loaded = {};
-      function loadScript(src) {
-        if (!loaded[src]) {
-          loaded[src] = new Promise((resolve, reject) => {
-            const el = document.createElement('script');
-            el.src = src;
-            el.onload = resolve;
-            el.onerror = () => { delete loaded[src]; reject(new Error('Không tải được thư viện đọc file. Kiểm tra kết nối mạng.')); };
-            document.head.appendChild(el);
-          });
-        }
-        return loaded[src];
-      }
-
-      const ext = (name) => (name.split('.').pop() || '').toLowerCase();
-      const rowsToText = (rows) => rows
-        .map(r => r.map(c => String(c ?? '').replace(/[\t\r\n]+/g, ' ').trim()).join('\t'))
-        .join('\n');
-
-      async function readSpreadsheet(file) {
-        await loadScript(CDN.xlsx);
-        const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-        // Mỗi sheet có thể là một Unit: nếu sheet không có dòng UNIT thì dùng tên sheet làm tiêu đề
-        return wb.SheetNames.map(name => {
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, blankrows: false, defval: '' });
-          const text = rowsToText(rows);
-          const hasHeader = /^(UNIT|BÀI|CHỦ ĐỀ|CHƯƠNG|PHẦN)\s+\d+/im.test(text);
-          return (wb.SheetNames.length > 1 && !hasHeader ? `UNIT ${wb.SheetNames.indexOf(name) + 1}. ${name}\n` : '') + text;
-        }).join('\n');
-      }
-
-      async function readDocx(file) {
-        await loadScript(CDN.mammoth);
-        const { value: html } = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
-        const doc = new DOMParser().parseFromString(html, 'text/html');
-        const lines = [];
-        const walk = (node) => {
-          for (const el of node.children) {
-            if (el.tagName === 'TABLE') {
-              const rows = [...el.querySelectorAll('tr')].map(tr => [...tr.children].map(td => td.textContent));
-              lines.push(rowsToText(rows));
-            } else if (/^(P|H\d|LI)$/.test(el.tagName)) {
-              lines.push(el.textContent);
-            } else {
-              walk(el);
-            }
-          }
-        };
-        walk(doc.body);
-        return lines.join('\n');
-      }
-
-      async function readPdf(file) {
-        await loadScript(CDN.pdf);
-        const lib = window.pdfjsLib;
-        lib.GlobalWorkerOptions.workerSrc = CDN.pdfWorker;
-        const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
-        const lines = [];
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const content = await (await pdf.getPage(i)).getTextContent();
-          // Gom các mẩu chữ theo toạ độ dọc để dựng lại từng dòng
-          const rows = [];
-          for (const it of content.items) {
-            if (!it.str || !it.str.trim()) continue;
-            const y = it.transform[5], x = it.transform[4];
-            let row = rows.find(r => Math.abs(r.y - y) < 3);
-            if (!row) rows.push(row = { y, parts: [] });
-            row.parts.push({ x, w: it.width || 0, s: it.str });
-          }
-          rows.sort((a, b) => b.y - a.y);
-          for (const r of rows) {
-            r.parts.sort((a, b) => a.x - b.x);
-            let line = '', end = null;
-            for (const p of r.parts) {
-              if (end !== null) line += (p.x - end > 15) ? '\t' : (p.x - end > 1 ? ' ' : '');
-              line += p.s;
-              end = p.x + p.w;
-            }
-            lines.push(line.trim());
-          }
-        }
-        return lines.join('\n');
-      }
-
-      async function readJson(file) {
-        const data = JSON.parse(await file.text());
-        const arr = Array.isArray(data) ? data : Object.values(data).flat();
-        return arr.map(x => {
-          if (Array.isArray(x)) return rowsToText([x]);
-          if (typeof x === 'string') return x;
-          const w = x.w ?? x.word ?? x.tu ?? '', p = x.p ?? x.pos ?? x.type ?? '', m = x.m ?? x.meaning ?? x.nghia ?? '';
-          const u = x.u ?? x.unit;
-          return (u ? `${u}\n` : '') + rowsToText([[w, p, m]]);
-        }).join('\n');
-      }
-
-      async function readText(file) {
-        const buf = await file.arrayBuffer();
-        try {
-          return new TextDecoder('utf-8', { fatal: true }).decode(buf);
-        } catch {
-          // File lưu bằng Notepad / Excel cũ trên Windows
-          return new TextDecoder('windows-1258').decode(buf);
-        }
-      }
-
-      async function toText(file) {
-        switch (ext(file.name)) {
-          case 'xlsx': case 'xls': case 'xlsm': case 'ods': return readSpreadsheet(file);
-          case 'docx': return readDocx(file);
-          case 'pdf': return readPdf(file);
-          case 'json': return readJson(file);
-          case 'doc': throw new Error('File .doc (Word cũ) chưa hỗ trợ. Hãy mở bằng Word và "Lưu thành" .docx.');
-          default: return readText(file);
-        }
-      }
-
-      return { toText };
-    })();
-
-    async function handleFile(file) {
-      if (!file) return;
-      showToast(`⏳ Đang đọc file ${file.name}...`);
-      try {
-        const parsed = parseVocabText(await FileImport.toText(file));
-        if (parsed.length === 0) {
-          showToast('⚠️ Không tìm thấy từ vựng hợp lệ trong file.');
-          return;
-        }
-        masterVocab = parsed;
-        Store.set(deckKey(), parsed);
-        currentUnit = 'ALL';
-        isPlaying = true;
-        applyFilter('ALL');
-        showToast(`✅ Đã tải thành công ${parsed.length} ${subject.noun} ${subject.name} từ file!`);
-      } catch (err) {
-        console.error(err);
-        showToast('⚠️ ' + (err.message || 'Không đọc được file này.'));
-      }
-    }
-
-    document.getElementById('fileInput').addEventListener('change', (e) => {
-      handleFile(e.target.files[0]);
-      e.target.value = '';
-    });
-
-    const dropZone = document.getElementById('dropZone');
-    dropZone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropZone.classList.add('dragover');
-    });
-    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-    dropZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropZone.classList.remove('dragover');
-      handleFile(e.dataTransfer.files[0]);
-    });
-
-    function downloadTemplate() {
-      const sample = subject.template.join("\n");
-      const blob = new Blob([sample], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `mau-${subject.id}-ha-cao.txt`;
-      a.click();
-    }
-
-    function resetDefault() {
-      masterVocab = [...defaultDeck()];
-      Store.del(deckKey());
-      currentUnit = 'ALL';
-      isPlaying = true;
-      applyFilter('ALL');
-      showToast(`↺ ${subject.name}: đã quay về bộ mặc định!`);
-    }
-
     /* ================================================================
        AI: cài đặt key và giải bài từ ảnh.
        Key lưu trong localStorage (hacao.ai), gọi thẳng từ trình duyệt
@@ -1910,10 +1698,15 @@
         const provider = c.provider || 'anthropic';
         return { provider, key: (c.keys || {})[provider] || '', model: (c.models || {})[provider] || AI_PROVIDERS[provider].defaultModel };
       },
+      setProvider(p) {
+        document.getElementById('aiProvider').value = p;
+        this.fill();
+      },
       open() {
         const c = this.get();
         document.getElementById('aiProvider').value = c.provider || 'anthropic';
         this.fill();
+        refreshIcons();
         document.getElementById('aiModal').classList.add('show');
       },
       close() { document.getElementById('aiModal').classList.remove('show'); },
@@ -1922,12 +1715,24 @@
         const provider = document.getElementById('aiProvider').value;
         const info = AI_PROVIDERS[provider];
         document.getElementById('aiKey').value = (c.keys || {})[provider] || '';
-        document.getElementById('aiModel').value = (c.models || {})[provider] || info.defaultModel;
+        const model = (c.models || {})[provider] || info.defaultModel;
+        document.getElementById('aiModel').value = model;
+        const sel = document.getElementById('aiModelSelect');
+        const useSelect = provider === 'anthropic' && [...sel.options].some(o => o.value === model);
+        sel.classList.toggle('hide', !useSelect);
+        if (useSelect) sel.value = model;
+        document.querySelectorAll('.prov-btn').forEach(b => b.classList.toggle('active', b.dataset.provider === provider));
         document.getElementById('aiKeyHelp').innerHTML = info.help;
         this.setModelList(info.models);
         this.status('');
       },
       onProviderChange() { this.fill(); },
+      renderState() {
+        const c = this.current();
+        const el = document.getElementById('aiBadge');
+        el.textContent = c.key ? AI_PROVIDERS[c.provider].name : 'Chưa có key';
+        el.className = 'ai-badge' + (c.key ? ' on' : '');
+      },
       setModelList(list) {
         document.getElementById('aiModelList').innerHTML = list.map(m => `<option value="${m}"></option>`).join('');
       },
@@ -1955,6 +1760,7 @@
         c.keys[f.provider] = f.key;
         c.models[f.provider] = f.model;
         Store.set('ai', c);
+        this.renderState();
         this.close();
         showToast(f.key ? `💾 Đã lưu key ${AI_PROVIDERS[f.provider].name}` : '💾 Đã lưu cài đặt');
       },
@@ -1964,6 +1770,7 @@
         if (c.keys) delete c.keys[f.provider];
         Store.set('ai', c);
         document.getElementById('aiKey').value = '';
+        this.renderState();
         this.status(`Đã xoá key ${AI_PROVIDERS[f.provider].name} khỏi máy này.`, 'ok');
       },
       async test() {
@@ -1977,9 +1784,11 @@
             if (!f.model || !models.includes(f.model)) {
               const pick = AI_PROVIDERS[f.provider].models.find(m => models.includes(m)) || models[0];
               document.getElementById('aiModel').value = pick;
+              const sel = document.getElementById('aiModelSelect');
+              if ([...sel.options].some(o => o.value === pick)) sel.value = pick;
             }
           }
-          this.status(`✅ Key dùng được (${models.length} mô hình). Nhớ bấm Lưu.`, 'ok');
+          this.status(`✅ Kết nối được (${models.length} mô hình). Nhớ bấm Lưu.`, 'ok');
         } catch (err) {
           this.status('⚠️ ' + AIClient.explain(err), 'err');
         }
@@ -2207,8 +2016,6 @@
         if (!images.length && !document.getElementById('solverText').value.trim()) {
           showToast('📷 Hãy thêm ảnh đề hoặc gõ đề bài.'); return;
         }
-        // Tạm dừng đọc thẻ cho yên tĩnh khi đọc lời giải
-        if (isPlaying) togglePlay();
         busy = true;
         const btn = document.getElementById('solverBtn');
         btn.disabled = true; btn.textContent = '⏳ Đang giải...';
@@ -2253,13 +2060,18 @@
 
     // Init
     window.addEventListener('DOMContentLoaded', () => {
+      if (currentTab === 'solve') isPlaying = false;
       applySubjectUI();
       applyFilter('ALL');
+      updatePlayBtn();
+      selectTab(currentTab);
       Solver.init();
+      document.getElementById('todayText').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
+      refreshIcons();
     });
 
     document.addEventListener('click', () => {
-      if (isPlaying && !speechSynthesis.speaking) {
+      if (currentTab === 'study' && isPlaying && !speechSynthesis.speaking) {
         playCurrent();
       }
     }, { once: true });
