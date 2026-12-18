@@ -71,6 +71,73 @@
       font-size: 14px;
     }
 
+
+    /* AI settings + solver */
+    .header { position: relative; }
+    .btn-settings {
+      position: absolute; top: 0; right: 0;
+      border: none; background: white; color: var(--primary-dark);
+      font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 12px;
+      cursor: pointer; box-shadow: 0 2px 10px rgba(30, 58, 138, 0.15);
+    }
+    .btn-settings:hover { color: var(--primary); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: white; border-radius: 20px; padding: 22px; width: 100%; max-width: 460px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3); max-height: 92vh; overflow-y: auto;
+    }
+    .modal h2 { font-size: 18px; color: var(--primary-dark); margin-bottom: 4px; }
+    .modal .muted { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .field input, .field select, .solver textarea {
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 14px;
+      font-family: inherit; color: var(--text-main); background: #f8fafc; width: 100%;
+    }
+    .field input:focus, .field select:focus, .solver textarea:focus { outline: none; border-color: var(--primary-light); background: white; }
+    .key-row { display: flex; gap: 6px; }
+    .key-row input { flex: 1; }
+    .key-row button { border: 1.5px solid var(--border); background: white; border-radius: 10px; padding: 0 10px; cursor: pointer; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; justify-content: flex-end; }
+    .btn-ghost { background: #f1f5f9; color: var(--text-main); border: none; cursor: pointer; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border: none; cursor: pointer; }
+    .key-status { margin-top: 10px; font-size: 13px; font-weight: 600; min-height: 18px; }
+    .key-status.ok { color: var(--success); }
+    .key-status.err { color: #b91c1c; }
+    .modal a { color: var(--primary); }
+
+    .solver-title { font-size: 17px; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px; }
+    .solver-drop {
+      margin-top: 12px; border: 2px dashed var(--primary-light); border-radius: 16px; padding: 16px;
+      text-align: center; background: #f8fafc; color: var(--text-muted); font-size: 13px; cursor: pointer;
+    }
+    .solver-drop.dragover { background: #dbeafe; }
+    .solver-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; justify-content: center; }
+    .solver-thumb { position: relative; }
+    .solver-thumb img { height: 90px; border-radius: 10px; border: 1px solid var(--border); display: block; }
+    .solver-thumb button {
+      position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%;
+      border: none; background: #b91c1c; color: white; font-size: 12px; cursor: pointer;
+    }
+    .solver textarea { margin-top: 10px; min-height: 64px; resize: vertical; }
+    .solver-options { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 13px; }
+    .solver-options label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .solver-answer {
+      margin-top: 14px; padding: 16px; border-radius: 14px; background: #f0f9ff; border: 1px solid #bae6fd;
+      font-size: 15px; line-height: 1.65; display: none; overflow-wrap: anywhere;
+    }
+    .solver-answer.show { display: block; }
+    .solver-answer h3, .solver-answer h4 { color: var(--primary-dark); margin: 10px 0 4px; font-size: 16px; }
+    .solver-answer p { margin: 6px 0; }
+    .solver-answer ul, .solver-answer ol { margin: 6px 0 6px 22px; }
+    .solver-answer code { background: #e0f2fe; padding: 1px 5px; border-radius: 5px; }
+    .solver-answer.loading { color: var(--text-muted); }
+    .solver-answer.error { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .solver-meta { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+
     /* Card */
     .card {
       background: var(--card-bg);
@@ -481,7 +548,7 @@
       color: #b91c1c;
     }
 
-    #fileInput { display: none; }
+    #fileInput, #solverInput { display: none; }
 
     /* Vocab List */
 
@@ -592,6 +659,7 @@
 <body>
   <div class="container">
     <div class="header">
+      <button class="btn-settings" onclick="AISettings.open()" title="Cài đặt key AI">⚙️ Cài đặt AI</button>
       <div class="badge-gift">🎁 Há Cảo 🥟</div>
       <h1 id="appTitle">Luyện Nghe Từ Vựng Tiếng Anh</h1>
       <p id="appSubtitle">Tự động đọc Anh – Việt • Hết danh sách tự lặp lại • Hỗ trợ nhập file mới</p>
@@ -676,6 +744,31 @@
       </div>
     </div>
 
+
+    <!-- AI Solver Card -->
+    <div class="card solver">
+      <div class="solver-title" id="solverTitle">🤖 Giải bài bằng AI</div>
+      <div class="muted" style="color:var(--text-muted); font-size:13px;">
+        Chụp hoặc tải ảnh đề bài (có thể nhiều ảnh), AI sẽ giải từng bước và giải thích. Cần nhập key AI ở
+        <a href="#" onclick="AISettings.open(); return false;">⚙️ Cài đặt AI</a>.
+      </div>
+      <div class="solver-drop" id="solverDrop" onclick="document.getElementById('solverInput').click()">
+        📷 Bấm để chụp / chọn ảnh đề, kéo thả ảnh vào đây, hoặc dán ảnh (Ctrl+V)
+      </div>
+      <input type="file" id="solverInput" accept="image/*" multiple>
+      <div class="solver-thumbs" id="solverThumbs"></div>
+      <textarea id="solverText" placeholder="Ghi thêm (không bắt buộc): ví dụ &quot;giải câu 2&quot;, hoặc gõ đề bài vào đây nếu không có ảnh"></textarea>
+      <div class="solver-options">
+        <label><input type="checkbox" id="solverHint"> Chỉ gợi ý, chưa cho đáp án</label>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-sm btn-ghost" onclick="Solver.clear()">Xoá</button>
+          <button class="btn-sm btn-upload" id="solverBtn" onclick="Solver.solve()">✨ Giải bài</button>
+        </div>
+      </div>
+      <div class="solver-answer" id="solverAnswer"></div>
+      <div class="solver-meta" id="solverMeta"></div>
+    </div>
+
     <!-- File Import Card -->
     <div class="card">
       <div class="import-box" id="dropZone">
@@ -709,6 +802,39 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <!-- AI settings modal -->
+  <div class="modal-backdrop" id="aiModal" onclick="if (event.target === this) AISettings.close()">
+    <div class="modal">
+      <h2>⚙️ Cài đặt AI</h2>
+      <div class="muted">Key chỉ lưu trên trình duyệt của máy này và chỉ gửi tới nhà cung cấp AI anh chọn. Dùng máy chung thì nên bấm "Xoá key" khi xong.</div>
+      <label class="field">Nhà cung cấp
+        <select id="aiProvider" onchange="AISettings.onProviderChange()">
+          <option value="anthropic">Claude (Anthropic)</option>
+          <option value="gemini">Gemini (Google)</option>
+          <option value="openai">ChatGPT (OpenAI)</option>
+        </select>
+      </label>
+      <label class="field">API key
+        <div class="key-row">
+          <input type="password" id="aiKey" placeholder="Dán key vào đây" autocomplete="off" spellcheck="false">
+          <button type="button" onclick="AISettings.toggleKey()" title="Hiện / ẩn key">👁</button>
+        </div>
+      </label>
+      <div class="muted" id="aiKeyHelp" style="margin-top:6px;"></div>
+      <label class="field">Mô hình
+        <input id="aiModel" list="aiModelList" placeholder="Bấm Kiểm tra key để lấy danh sách" spellcheck="false">
+        <datalist id="aiModelList"></datalist>
+      </label>
+      <div class="key-status" id="aiStatus"></div>
+      <div class="modal-actions">
+        <button class="btn-sm btn-danger" onclick="AISettings.removeKey()">Xoá key</button>
+        <button class="btn-sm btn-ghost" onclick="AISettings.test()">🔍 Kiểm tra key</button>
+        <button class="btn-sm btn-upload" onclick="AISettings.save()">💾 Lưu</button>
+      </div>
+    </div>
+  </div>
+
 
   <script>
     const defaultVocab = [
@@ -1227,6 +1353,7 @@
       document.getElementById('importHint').innerHTML = subject.importHint;
       document.getElementById('btnReset').innerText = '↺ ' + ((set && set.resetLabel) || subject.resetLabel);
       document.getElementById('hideMeaningLabel').innerText = subject.id === 'english' ? 'Ẩn nghĩa (Tự kiểm tra)' : 'Ẩn đáp án (Tự kiểm tra)';
+      document.getElementById('solverTitle').innerText = `🤖 Giải bài ${subject.name} bằng AI`;
       document.getElementById('ipaSetting').style.display = subject.id === 'english' ? '' : 'none';
       buildSubjectBar();
       buildSetBar();
@@ -1750,10 +1877,385 @@
       showToast(`↺ ${subject.name}: đã quay về bộ mặc định!`);
     }
 
+    /* ================================================================
+       AI: cài đặt key và giải bài từ ảnh.
+       Key lưu trong localStorage (hacao.ai), gọi thẳng từ trình duyệt
+       tới nhà cung cấp. Claude dùng SDK chính thức @anthropic-ai/sdk.
+       ================================================================ */
+    const AI_PROVIDERS = {
+      anthropic: {
+        name: 'Claude',
+        defaultModel: 'claude-opus-5-5',
+        models: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'],
+        help: 'Lấy key tại <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> (trả phí theo lượt dùng).'
+      },
+      gemini: {
+        name: 'Gemini',
+        defaultModel: 'gemini-flash-latest',
+        models: ['gemini-flash-latest', 'gemini-pro-latest'],
+        help: 'Lấy key tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a> (có gói miễn phí).'
+      },
+      openai: {
+        name: 'ChatGPT',
+        defaultModel: '',
+        models: [],
+        help: 'Lấy key tại <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a>. Bấm Kiểm tra key để chọn mô hình.'
+      }
+    };
+
+    const AISettings = {
+      get() { return Store.get('ai') || { provider: 'anthropic', keys: {}, models: {} }; },
+      current() {
+        const c = this.get();
+        const provider = c.provider || 'anthropic';
+        return { provider, key: (c.keys || {})[provider] || '', model: (c.models || {})[provider] || AI_PROVIDERS[provider].defaultModel };
+      },
+      open() {
+        const c = this.get();
+        document.getElementById('aiProvider').value = c.provider || 'anthropic';
+        this.fill();
+        document.getElementById('aiModal').classList.add('show');
+      },
+      close() { document.getElementById('aiModal').classList.remove('show'); },
+      fill() {
+        const c = this.get();
+        const provider = document.getElementById('aiProvider').value;
+        const info = AI_PROVIDERS[provider];
+        document.getElementById('aiKey').value = (c.keys || {})[provider] || '';
+        document.getElementById('aiModel').value = (c.models || {})[provider] || info.defaultModel;
+        document.getElementById('aiKeyHelp').innerHTML = info.help;
+        this.setModelList(info.models);
+        this.status('');
+      },
+      onProviderChange() { this.fill(); },
+      setModelList(list) {
+        document.getElementById('aiModelList').innerHTML = list.map(m => `<option value="${m}"></option>`).join('');
+      },
+      toggleKey() {
+        const el = document.getElementById('aiKey');
+        el.type = el.type === 'password' ? 'text' : 'password';
+      },
+      status(msg, kind) {
+        const el = document.getElementById('aiStatus');
+        el.textContent = msg;
+        el.className = 'key-status' + (kind ? ' ' + kind : '');
+      },
+      readForm() {
+        return {
+          provider: document.getElementById('aiProvider').value,
+          key: document.getElementById('aiKey').value.trim(),
+          model: document.getElementById('aiModel').value.trim()
+        };
+      },
+      save() {
+        const f = this.readForm();
+        const c = this.get();
+        c.provider = f.provider;
+        c.keys = c.keys || {}; c.models = c.models || {};
+        c.keys[f.provider] = f.key;
+        c.models[f.provider] = f.model;
+        Store.set('ai', c);
+        this.close();
+        showToast(f.key ? `💾 Đã lưu key ${AI_PROVIDERS[f.provider].name}` : '💾 Đã lưu cài đặt');
+      },
+      removeKey() {
+        const f = this.readForm();
+        const c = this.get();
+        if (c.keys) delete c.keys[f.provider];
+        Store.set('ai', c);
+        document.getElementById('aiKey').value = '';
+        this.status(`Đã xoá key ${AI_PROVIDERS[f.provider].name} khỏi máy này.`, 'ok');
+      },
+      async test() {
+        const f = this.readForm();
+        if (!f.key) { this.status('Chưa nhập key.', 'err'); return; }
+        this.status('⏳ Đang kiểm tra...');
+        try {
+          const models = await AIClient.listModels(f.provider, f.key);
+          if (models.length) {
+            this.setModelList(models);
+            if (!f.model || !models.includes(f.model)) {
+              const pick = AI_PROVIDERS[f.provider].models.find(m => models.includes(m)) || models[0];
+              document.getElementById('aiModel').value = pick;
+            }
+          }
+          this.status(`✅ Key dùng được (${models.length} mô hình). Nhớ bấm Lưu.`, 'ok');
+        } catch (err) {
+          this.status('⚠️ ' + AIClient.explain(err), 'err');
+        }
+      }
+    };
+
+    const AIClient = (() => {
+      let anthropicSdk = null;
+      async function anthropic(key) {
+        if (!anthropicSdk) anthropicSdk = await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1/+esm');
+        const Anthropic = anthropicSdk.default || anthropicSdk.Anthropic;
+        // Trang tĩnh không có máy chủ: key do chính người dùng nhập và giữ trên máy họ
+        return new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
+      }
+
+      async function httpJson(url, opts) {
+        const res = await fetch(url, opts);
+        let data = null;
+        try { data = await res.json(); } catch {}
+        if (!res.ok) {
+          const msg = (data && data.error && (data.error.message || data.error.status)) || res.statusText;
+          const e = new Error(msg); e.status = res.status; throw e;
+        }
+        return data;
+      }
+
+      function explain(err) {
+        const status = err && (err.status || (err.error && err.error.status));
+        if (status === 401 || status === 403) return 'Key không đúng hoặc chưa được cấp quyền.';
+        if (status === 429) return 'Hết hạn mức hoặc gọi quá nhanh, thử lại sau ít phút.';
+        if (status === 404) return 'Không tìm thấy mô hình này, bấm Kiểm tra key để chọn lại.';
+        if (status === 400 && /credit|billing|balance/i.test(err.message || '')) return 'Tài khoản AI hết tiền, cần nạp thêm.';
+        if (err instanceof TypeError) return 'Không kết nối được, kiểm tra mạng.';
+        return (err && err.message) || 'Có lỗi khi gọi AI.';
+      }
+
+      async function listModels(provider, key) {
+        if (provider === 'anthropic') {
+          const client = await anthropic(key);
+          const ids = [];
+          for await (const m of client.models.list()) ids.push(m.id);
+          return ids;
+        }
+        if (provider === 'gemini') {
+          const data = await httpJson('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+          const ids = (data.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+            .map(m => m.name.replace(/^models\//, ''));
+          return [...AI_PROVIDERS.gemini.models, ...ids.filter(x => /gemini/.test(x))];
+        }
+        const data = await httpJson('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + key } });
+        return (data.data || []).map(m => m.id).filter(id => /^(gpt|o\d|chatgpt)/.test(id)).sort().reverse();
+      }
+
+      // images: [{mediaType, data(base64)}]; onText(fullTextSoFar)
+      async function solve({ provider, key, model }, system, prompt, images, onText) {
+        if (provider === 'anthropic') {
+          const client = await anthropic(key);
+          const content = [
+            ...images.map(img => ({ type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.data } })),
+            { type: 'text', text: prompt }
+          ];
+          const params = { model, max_tokens: 16000, system, messages: [{ role: 'user', content }] };
+          // Mô hình Claude mới có thể từ chối nhầm; bật chuyển sang mô hình dự phòng khi được hỗ trợ
+          const withFallback = /^claude-(opus-5|sonnet-5-5|fable)/.test(model);
+          const stream = withFallback
+            ? client.beta.messages.stream({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' })
+            : client.messages.stream(params);
+          let text = '';
+          stream.on('text', delta => { text += delta; onText(text); });
+          const msg = await stream.finalMessage();
+          if (msg.stop_reason === 'refusal') throw new Error('AI từ chối trả lời câu hỏi này.');
+          return text;
+        }
+        if (provider === 'gemini') {
+          const body = {
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: 'user', parts: [
+              ...images.map(img => ({ inline_data: { mime_type: img.mediaType, data: img.data } })),
+              { text: prompt }
+            ] }]
+          };
+          const data = await httpJson(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body)
+          });
+          const cand = (data.candidates || [])[0];
+          const text = cand && cand.content ? (cand.content.parts || []).map(p => p.text || '').join('') : '';
+          if (!text) throw new Error('AI không trả lời (có thể bị chặn bởi bộ lọc an toàn).');
+          onText(text);
+          return text;
+        }
+        const data = await httpJson('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: 'system', content: system },
+              { role: 'user', content: [
+                ...images.map(img => ({ type: 'image_url', image_url: { url: `data:${img.mediaType};base64,${img.data}` } })),
+                { type: 'text', text: prompt }
+              ] }
+            ]
+          })
+        });
+        const text = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content || '' : '';
+        onText(text);
+        return text;
+      }
+
+      return { listModels, solve, explain };
+    })();
+
+    // Hiển thị markdown đơn giản (tiêu đề, đậm, nghiêng, danh sách, code)
+    function renderMarkdown(md) {
+      const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const inline = t => esc(t)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+      const out = [];
+      let list = null;
+      const closeList = () => { if (list) { out.push(`</${list}>`); list = null; } };
+      for (const raw of md.split(/\r?\n/)) {
+        const line = raw.trimEnd();
+        let m;
+        if (!line.trim()) { closeList(); continue; }
+        if ((m = line.match(/^#{1,6}\s+(.*)$/))) { closeList(); out.push(`<h3>${inline(m[1])}</h3>`); continue; }
+        if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) {
+          if (list !== 'ul') { closeList(); out.push('<ul>'); list = 'ul'; }
+          out.push(`<li>${inline(m[1])}</li>`); continue;
+        }
+        if ((m = line.match(/^\s*(\d+)[.)]\s+(.*)$/))) {
+          if (list !== 'ol') { closeList(); out.push(`<ol start="${m[1]}">`); list = 'ol'; }
+          out.push(`<li>${inline(m[2])}</li>`); continue;
+        }
+        closeList();
+        out.push(`<p>${inline(line)}</p>`);
+      }
+      closeList();
+      return out.join('');
+    }
+
+    const Solver = (() => {
+      let images = []; // {mediaType, data, url}
+      let busy = false;
+
+      // Thu nhỏ ảnh (cạnh dài tối đa 1600px) để gửi nhanh và đỡ tốn
+      function loadImage(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            URL.revokeObjectURL(url);
+            resolve({ mediaType: 'image/jpeg', data: dataUrl.split(',')[1], url: dataUrl });
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Không đọc được ảnh ' + file.name)); };
+          img.src = url;
+        });
+      }
+
+      async function addFiles(files) {
+        const list = [...files].filter(f => f.type.startsWith('image/'));
+        if (!list.length) { showToast('⚠️ Chỉ nhận file ảnh.'); return; }
+        for (const f of list) {
+          try { images.push(await loadImage(f)); } catch (e) { showToast('⚠️ ' + e.message); }
+        }
+        renderThumbs();
+      }
+
+      function renderThumbs() {
+        const box = document.getElementById('solverThumbs');
+        box.innerHTML = '';
+        images.forEach((img, i) => {
+          const d = document.createElement('div');
+          d.className = 'solver-thumb';
+          d.innerHTML = `<img src="${img.url}" alt="Ảnh đề ${i + 1}"><button title="Bỏ ảnh này">✕</button>`;
+          d.querySelector('button').onclick = () => { images.splice(i, 1); renderThumbs(); };
+          box.appendChild(d);
+        });
+      }
+
+      function clear() {
+        images = [];
+        renderThumbs();
+        document.getElementById('solverText').value = '';
+        const ans = document.getElementById('solverAnswer');
+        ans.className = 'solver-answer';
+        ans.innerHTML = '';
+        document.getElementById('solverMeta').textContent = '';
+      }
+
+      function buildPrompts() {
+        const hint = document.getElementById('solverHint').checked;
+        const extra = document.getElementById('solverText').value.trim();
+        const system = [
+          `Bạn là gia sư môn ${subject.name} cho học sinh lớp 8 ở Việt Nam (chương trình GDPT 2018).`,
+          'Luôn trả lời bằng tiếng Việt, giọng thân thiện, dễ hiểu với học sinh 13–14 tuổi.',
+          'Viết công thức bằng ký hiệu thường (², ³, √, ×, ÷, ≤, ≥, π, °), không dùng LaTeX hay ký hiệu $.',
+          'Dùng markdown đơn giản: tiêu đề ngắn, danh sách đánh số cho các bước, **in đậm** kết quả.',
+          'Nếu ảnh mờ hoặc thiếu chữ, nói rõ phần nào không đọc được thay vì đoán.'
+        ].join(' ');
+        const task = hint
+          ? 'Chỉ đưa ra gợi ý và hướng làm cho từng câu (kiến thức cần dùng, bước đầu tiên nên làm), KHÔNG đưa ra lời giải đầy đủ hay đáp số, để học sinh tự làm.'
+          : 'Chép lại ngắn gọn đề bài, rồi giải từng bước, giải thích vì sao làm như vậy, và ghi rõ đáp số cuối cùng của mỗi câu. Cuối cùng nêu 1–2 lỗi học sinh hay mắc ở dạng bài này.';
+        const prompt = (images.length ? `Đây là ${images.length} ảnh đề bài môn ${subject.name}. ` : '') + task
+          + (extra ? `\n\nYêu cầu / đề bài học sinh gõ thêm:\n${extra}` : '');
+        return { system, prompt };
+      }
+
+      async function solve() {
+        if (busy) return;
+        const cfg = AISettings.current();
+        if (!cfg.key) { showToast('⚙️ Hãy nhập key AI trước.'); AISettings.open(); return; }
+        if (!cfg.model) { showToast('⚙️ Hãy chọn mô hình AI.'); AISettings.open(); return; }
+        if (!images.length && !document.getElementById('solverText').value.trim()) {
+          showToast('📷 Hãy thêm ảnh đề hoặc gõ đề bài.'); return;
+        }
+        // Tạm dừng đọc thẻ cho yên tĩnh khi đọc lời giải
+        if (isPlaying) togglePlay();
+        busy = true;
+        const btn = document.getElementById('solverBtn');
+        btn.disabled = true; btn.textContent = '⏳ Đang giải...';
+        const ans = document.getElementById('solverAnswer');
+        ans.className = 'solver-answer show loading';
+        ans.textContent = `⏳ ${AI_PROVIDERS[cfg.provider].name} đang đọc đề và giải...`;
+        document.getElementById('solverMeta').textContent = '';
+        const { system, prompt } = buildPrompts();
+        try {
+          const text = await AIClient.solve(cfg, system, prompt, images, t => {
+            ans.className = 'solver-answer show';
+            ans.innerHTML = renderMarkdown(t);
+          });
+          ans.className = 'solver-answer show';
+          ans.innerHTML = renderMarkdown(text);
+          document.getElementById('solverMeta').textContent =
+            `Giải bởi ${AI_PROVIDERS[cfg.provider].name} (${cfg.model}). AI có thể sai, hãy kiểm tra lại các bước.`;
+        } catch (err) {
+          console.error(err);
+          ans.className = 'solver-answer show error';
+          ans.textContent = '⚠️ ' + AIClient.explain(err);
+        } finally {
+          busy = false;
+          btn.disabled = false; btn.textContent = '✨ Giải bài';
+        }
+      }
+
+      function init() {
+        document.getElementById('solverInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+        const drop = document.getElementById('solverDrop');
+        drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('dragover'); });
+        drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+        drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('dragover'); addFiles(e.dataTransfer.files); });
+        document.addEventListener('paste', e => {
+          const files = [...(e.clipboardData ? e.clipboardData.files : [])].filter(f => f.type.startsWith('image/'));
+          if (files.length) { e.preventDefault(); addFiles(files); }
+        });
+      }
+
+      return { solve, clear, init };
+    })();
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       applySubjectUI();
       applyFilter('ALL');
+      Solver.init();
     });
 
     document.addEventListener('click', () => {
